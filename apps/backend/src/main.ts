@@ -1,34 +1,38 @@
-import "reflect-metadata"
-import { Logger, ValidationPipe } from '@nestjs/common';
+/**
+ * This is not a production server yet!
+ * This is only a minimal backend to get started.
+ */
+
+import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app/app.module';
-import { NestExpressApplication } from '@nestjs/platform-express';
-import { setupSession } from './main-setup-session';
-import { setupSwagger } from './main-setup-swagger';
-import * as process from 'node:process';
 
 async function bootstrap() {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule);
-  const globalPrefix = process.env.API_PREFIX || 'api';
-  const port = Number(process.env.PORT) || 3333;
-
-  app.set('trust proxy', 1);
-
-  await setupSession(app);
-
+  const app = await NestFactory.create(AppModule);
+  const globalPrefix = 'api';
   app.setGlobalPrefix(globalPrefix);
-  // Working good when transform request from json, but
-  // for query params we should apply transformation BEFORE ValidationPipe
-  app.useGlobalPipes(new ValidationPipe({
-    transform: true,
-  }));
 
-  // setup swagger
-  setupSwagger(app);
+  const swaggerConfig = new DocumentBuilder()
+    .setTitle('Jellyblog API')
+    .setVersion('1.0')
+    .build();
+  const documentFactory = () => SwaggerModule.createDocument(app, swaggerConfig);
+  SwaggerModule.setup('swagger', app, documentFactory);
 
-  await app.listen(port, () => {
-    Logger.log('Listening at http://localhost:' + port + '/' + globalPrefix);
-  });
+  const port = process.env.PORT || 3000;
+  await app.listen(port);
+  // Set when Nx waits for this server to be ready
+  if (process.env.NX_READY_SIGNAL_SOCKET) {
+    try {
+      // Function keeps TypeScript and bundlers from rewriting or bundling the import
+      const load = new Function('s', 'return import(s)') as (s: string) => Promise<{ emitReadySignal(server: unknown): boolean }>;
+      (await load('@nx/js/ready-signal')).emitReadySignal(app.getHttpServer());
+    } catch {
+      // @nx/js isn't installed
+    }
+  }
+  Logger.log(`🚀 Application is running on: http://localhost:${port}/${globalPrefix}`);
 }
 
 bootstrap();
