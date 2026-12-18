@@ -1,0 +1,33 @@
+{
+  "name": "database",
+  "$schema": "../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/database/src",
+  "projectType": "library",
+  "tags": ["scope:backend", "type:data-access"],
+  "targets": {
+    "migration-generate": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "TS_NODE_PROJECT=libs/database/tsconfig.lib.json npx typeorm-ts-node-commonjs -d libs/database/src/data-source.ts migration:generate libs/database/src/migrations/{args}"
+      }
+    },
+    "migration-run": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "TS_NODE_PROJECT=libs/database/tsconfig.lib.json npx typeorm-ts-node-commonjs -d libs/database/src/data-source.ts migration:run"
+      }
+    },
+    "migration-revert": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "TS_NODE_PROJECT=libs/database/tsconfig.lib.json npx typeorm-ts-node-commonjs -d libs/database/src/data-source.ts migration:revert"
+      }
+    },
+    "migration-show": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "TS_NODE_PROJECT=libs/database/tsconfig.lib.json npx typeorm-ts-node-commonjs -d libs/database/src/data-source.ts migration:show"
+      }
+    }
+  }
+}
