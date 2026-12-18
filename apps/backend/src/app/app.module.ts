@@ -8,6 +8,7 @@ import { ApiException, type FieldError } from '../common/api-exception';
 import { AuthModule } from '../modules/auth/auth.module';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { HealthModule } from '../modules/health/health.module';
 
 const validationPipe = new StandardSchemaValidationPipe({
   exceptionFactory: (issues) =>
@@ -15,18 +16,24 @@ const validationPipe = new StandardSchemaValidationPipe({
       400,
       'VALIDATION_ERROR',
       'Validation failed',
-      issues.map((issue): FieldError => ({
-        field: issue.path?.map(String).join('.') ?? '',
-        message: issue.message,
-      })),
+      issues.map((issue): FieldError => (
+        {
+          field: issue.path?.map(String).join('.') ?? '',
+          message: issue.message,
+        }
+      )),
     ),
 });
 
 @Module({
   // Migrations are applied explicitly via `npm run db:migrate`, not on server start
-  imports: [TypeOrmModule.forRoot(dataSourceOptions), AuthModule],
+  imports: [
+    TypeOrmModule.forRoot(dataSourceOptions),
+    AuthModule,
+    HealthModule,
+  ],
   controllers: [AppController],
-  providers: [AppService, { provide: APP_PIPE, useValue: validationPipe }],
+  providers: [AppService, {provide: APP_PIPE, useValue: validationPipe}],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {

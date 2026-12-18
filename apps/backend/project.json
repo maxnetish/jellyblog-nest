@@ -55,7 +55,9 @@
       },
       "configurations": {
         "development": {
-          "buildTarget": "backend:build:development"
+          "buildTarget": "backend:build:development",
+          "inspect": true,
+          "port": 9229
         },
         "production": {
           "buildTarget": "backend:build:production"

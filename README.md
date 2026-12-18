@@ -12,3 +12,5 @@ A blog platform monorepo.
 - **API docs**: Swagger UI (`@nestjs/swagger`) at `/swagger`
 - **Testing**: Vitest for unit tests (frontend via `@angular/build:unit-test`, backend), Playwright for frontend e2e, Jest for backend e2e
 - **Tooling**: ESLint (flat config, Nx module boundaries), docker compose for local Postgres + pgAdmin
+
+`npm run dev`: nestJS starts in debug mode, connect debug console: chrome://inspect
