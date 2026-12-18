@@ -20,6 +20,9 @@
     "paths": {
       "api-interfaces": [
         "./libs/shared/api-interfaces/src/index.ts"
+      ],
+      "@jellyblog/database": [
+        "./libs/database/src/index.ts"
       ]
     }
   },

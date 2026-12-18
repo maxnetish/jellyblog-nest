@@ -2,6 +2,18 @@
   "name": "jellyblog-nest",
   "version": "0.0.0",
   "private": true,
+  "scripts": {
+    "dev": "nx run-many --targets serve",
+    "db:up": "docker compose up -d",
+    "db:stop": "docker compose stop",
+    "db:down": "docker compose down",
+    "db:reset": "docker compose down -v && docker compose up -d",
+    "db:logs": "docker compose logs -f postgres",
+    "db:migrate": "nx run database:migration-run",
+    "db:migrate:generate": "nx run database:migration-generate",
+    "db:migrate:revert": "nx run database:migration-revert",
+    "db:migrate:show": "nx run database:migration-show"
+  },
   "devDependencies": {
     "@angular-devkit/core": "~22.2.0",
     "@angular-devkit/schematics": "~22.2.0",
@@ -68,10 +80,14 @@
     "@nestjs/core": "^12.0.0",
     "@nestjs/platform-express": "^12.0.0",
     "@nestjs/swagger": "^12.1.3",
+    "@nestjs/typeorm": "^12.0.3",
     "axios": "^1.6.0",
+    "dotenv": "^18.0.10",
     "express": "^4.21.2",
+    "pg": "^8.23.1",
     "reflect-metadata": "^0.2.0",
     "rxjs": "~7.8.0",
+    "typeorm": "^1.1.4",
     "zod": "^4.6.7"
   }
 }

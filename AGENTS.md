@@ -201,3 +201,10 @@ See `backend/internal/auth/README_UI.md` for API contract.
 
 - **DO NOT commit automatically.** Only commit when explicitly requested by the user.
 - Wait for a clear command like "make a commit" or "commit" before committing.
+
+## Database & Migrations
+
+- PostgreSQL 17 + TypeORM; DB code lives in `libs/database` (entities, migrations, data-source)
+- **All DB schema conventions and the migration workflow are defined in `docs/decision/MIGRATION.md` — read it before touching any entity, migration, or schema-affecting code**
+- Never enable `synchronize`/AutoMigrate; migrations run only via `npm run db:migrate` (separate step, never on server start)
+- After `db:migrate:generate`: review the SQL, then register the migration class in the `migrations` array in `libs/database/src/data-source.ts`
