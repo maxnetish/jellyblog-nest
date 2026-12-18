@@ -6,11 +6,12 @@ import { RefreshToken } from './entities/refresh-token.entity';
 import { Role, User, UserRole } from './entities/user.entity';
 import { UserS3Config } from './entities/user-s3-config.entity';
 import { Init1797615958087 } from './migrations/1797615958087-Init';
+import { InvitationTokenCascadeDelete1797622321582 } from './migrations/1797622321582-InvitationTokenCascadeDelete';
 
 export const entities = [User, Role, UserRole, RefreshToken, Post, Tag, PostTag, UserS3Config, InvitationToken];
 
 // New migrations must be added to this list explicitly (bundler-safe, no glob)
-export const migrations = [Init1797615958087];
+export const migrations = [Init1797615958087, InvitationTokenCascadeDelete1797622321582];
 
 export const dataSourceOptions = {
   type: 'postgres' as const,

@@ -14,6 +14,14 @@ export default defineConfig(() => ({
     include: ['{src,tests}/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
     passWithNoTests: true,
     reporters: ['default'],
+    // Integration tests share one PostgreSQL test database; files must not run concurrently
+    fileParallelism: false,
+    globalSetup: ['./tests/global-setup.ts'],
+    env: {
+      // Overrides .env: tests run against jellyblogdb_test, never the dev database
+      POSTGRES_DB: 'jellyblogdb_test',
+      JWT_SECRET: 'test-secret-not-for-production',
+    },
     coverage: {
       reportsDirectory: '../../coverage/apps/backend',
       provider: 'v8' as const,
