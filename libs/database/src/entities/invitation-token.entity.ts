@@ -21,7 +21,7 @@ export class InvitationToken {
   @Column({ name: 'created_by', type: 'text' })
   createdBy: string;
 
-  @ManyToOne(() => User)
+  @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'created_by' })
   creator: User;
 
