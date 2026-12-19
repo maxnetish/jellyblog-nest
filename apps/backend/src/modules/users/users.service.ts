@@ -1,10 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, EntityManager, Repository } from 'typeorm';
+import { DataSource, EntityManager, In, Repository } from 'typeorm';
 import { Role, User, UserRole } from '@jellyblog/database';
 import { nanoid } from 'nanoid';
 import { ApiException } from '../../common/api-exception';
-import type { UserResponse } from 'api-interfaces';
+import type { UserResponse, UsersRequest, UsersResponse } from 'api-interfaces';
 
 export type UserWithRoles = User & { roles: string[] };
 
@@ -33,6 +33,12 @@ export const toUserResponse = (user: UserWithRoles): UserResponse => ({
 export class UsersService {
   private readonly logger = new Logger(UsersService.name);
 
+  private static readonly SORT_COLUMNS = {
+    login: 'u.login',
+    created_at: 'u.createdAt',
+    updated_at: 'u.updatedAt',
+  } as const;
+
   constructor(
     @InjectRepository(User)
     private readonly users: Repository<User>,
@@ -59,6 +65,53 @@ export class UsersService {
   async findById(id: string): Promise<UserWithRoles | null> {
     const user = await this.users.findOne({ where: { id } });
     return this.withRoles(user);
+  }
+
+  async list(query: UsersRequest): Promise<UsersResponse> {
+    const qb = this.users.createQueryBuilder('u');
+
+    if (query.search) {
+      qb.andWhere('u.login ILIKE :search', { search: `%${query.search}%` });
+    }
+
+    if (query.roles?.length) {
+      qb.andWhere(
+        `EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id
+                 WHERE ur.user_id = u.id AND r.name IN (:...roles))`,
+        { roles: query.roles },
+      );
+    }
+
+    const total = await qb.getCount();
+    const rows = await qb
+      .orderBy(UsersService.SORT_COLUMNS[query.sort_by], query.sort_dir.toUpperCase() as 'ASC' | 'DESC')
+      .skip((query.page - 1) * query.per_page)
+      .take(query.per_page)
+      .getMany();
+
+    const rolesByUser = new Map<string, string[]>();
+    if (rows.length) {
+      const assignments = await this.userRoles.find({
+        where: { userId: In(rows.map((u) => u.id)) },
+        relations: { role: true },
+      });
+      for (const assignment of assignments) {
+        const roles = rolesByUser.get(assignment.userId) ?? [];
+        rolesByUser.set(assignment.userId, [...roles, assignment.role.name]);
+      }
+    }
+
+    return {
+      content: rows.map((u) => toUserResponse({ ...u, roles: rolesByUser.get(u.id) ?? [] })),
+      pagination: {
+        page: query.page,
+        per_page: query.per_page,
+        total,
+        total_pages: Math.ceil(total / query.per_page),
+        sort_by: query.sort_by,
+        sort_dir: query.sort_dir,
+      },
+    };
   }
 
   async updatePassword(id: string, passwordHash: string): Promise<void> {

@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -15,7 +15,8 @@ import { UsersModule } from '../users/users.module';
 @Module({
   imports: [
     AuthConfigModule,
-    UsersModule,
+    // Из-за циклической зависимости
+    forwardRef(() => UsersModule),
     PassportModule,
     TypeOrmModule.forFeature([RefreshToken, InvitationToken]),
     JwtModule.registerAsync({
@@ -28,5 +29,7 @@ import { UsersModule } from '../users/users.module';
   ],
   controllers: [AuthController],
   providers: [AuthService, JwtStrategy, RefreshTokenRepository, InvitationTokenRepository],
+  // AuthGuard (used by other modules, e.g. UsersModule) depends on AuthService
+  exports: [AuthService],
 })
 export class AuthModule {}
