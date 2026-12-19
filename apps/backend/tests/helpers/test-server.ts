@@ -88,8 +88,11 @@ export async function requireUser(server: AuthTestServer, login: string) {
   return user;
 }
 
-export async function seedUser(server: AuthTestServer): Promise<void> {
-  await server.users.create(TEST_USER_LOGIN, USER_HASH, []);
+export async function seedUser(
+  server: AuthTestServer,
+  login = TEST_USER_LOGIN,
+): Promise<void> {
+  await server.users.create(login, USER_HASH, []);
 }
 
 export async function seedAdmin(server: AuthTestServer): Promise<void> {

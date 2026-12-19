@@ -31,6 +31,7 @@ import {
   type UserResponse,
 } from 'api-interfaces';
 import { ApiException } from '../../common/api-exception';
+import { requireUser } from '../../common/require-user';
 import { toUserResponse } from '../users/users.service';
 import { AuthService } from './auth.service';
 import { AUTH_CONFIG, type AuthConfig } from './auth-config';
@@ -126,7 +127,7 @@ export class AuthController {
     @Req() req: Request,
     @Body({ schema: updateProfileRequestSchema }) body: UpdateProfileRequest,
   ): Promise<{ user: UserResponse }> {
-    const user = await this.auth.updateProfile(this.requireUser(req), {
+    const user = await this.auth.updateProfile(requireUser(req), {
       fullName: body.full_name,
       birthDate: body.birth_date,
       location: body.location,
@@ -146,7 +147,7 @@ export class AuthController {
         { field: 'login', message: 'login query too long' },
       ]);
     }
-    await this.auth.deleteUser(this.requireUser(req), login);
+    await this.auth.deleteUser(requireUser(req), login);
   }
 
   @Post('password')
@@ -156,7 +157,7 @@ export class AuthController {
     @Req() req: Request,
     @Body({ schema: changePasswordRequestSchema }) body: ChangePasswordRequest,
   ): Promise<void> {
-    await this.auth.changePassword(this.requireUser(req), body.current_password, body.new_password);
+    await this.auth.changePassword(requireUser(req), body.current_password, body.new_password);
   }
 
   @Post('roles')
@@ -167,7 +168,7 @@ export class AuthController {
     @Req() req: Request,
     @Body({ schema: updateRolesRequestSchema }) body: UpdateRolesRequest,
   ): Promise<void> {
-    await this.auth.updateRoles(this.requireUser(req), body.login, body.roles);
+    await this.auth.updateRoles(requireUser(req), body.login, body.roles);
   }
 
   @Post('invite')
@@ -176,19 +177,10 @@ export class AuthController {
   @Roles('admin')
   @ApiOkResponse({ standardSchema: createInviteResponseSchema })
   async createInvite(@Req() req: Request) {
-    return this.auth.createInviteToken(this.requireUser(req));
+    return this.auth.createInviteToken(requireUser(req));
   }
 
   private setCookies(req: Request, res: Response, accessToken: string, refreshToken: string): void {
     setAuthCookies(req, res, accessToken, refreshToken, this.config.tokenExpiry, this.config.refreshExpiry);
-  }
-
-  /** ID of the authenticated user; guarded routes guarantee it, but the
-   * request type still allows undefined. */
-  private requireUser(req: Request): string {
-    if (!req.user) {
-      throw new ApiException(401, 'NOT_AUTHENTICATED', 'not authenticated');
-    }
-    return req.user.id;
   }
 }

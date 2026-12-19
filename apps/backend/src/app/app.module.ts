@@ -9,6 +9,7 @@ import { AuthModule } from '../modules/auth/auth.module';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { HealthModule } from '../modules/health/health.module';
+import { S3ConfigModule } from '../modules/s3-config/s3-config.module';
 
 const validationPipe = new StandardSchemaValidationPipe({
   exceptionFactory: (issues) =>
@@ -31,6 +32,7 @@ const validationPipe = new StandardSchemaValidationPipe({
     TypeOrmModule.forRoot(dataSourceOptions),
     AuthModule,
     HealthModule,
+    S3ConfigModule,
   ],
   controllers: [AppController],
   providers: [AppService, {provide: APP_PIPE, useValue: validationPipe}],

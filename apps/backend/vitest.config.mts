@@ -21,6 +21,7 @@ export default defineConfig(() => ({
       // Overrides .env: tests run against jellyblogdb_test, never the dev database
       POSTGRES_DB: 'jellyblogdb_test',
       JWT_SECRET: 'test-secret-not-for-production',
+      S3_ENCRYPTION_KEY: 'test-s3-encryption-key',
     },
     coverage: {
       reportsDirectory: '../../coverage/apps/backend',

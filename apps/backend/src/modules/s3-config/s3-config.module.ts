@@ -1,0 +1,13 @@
+import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { UserS3Config } from '@jellyblog/database';
+import { AuthModule } from '../auth/auth.module';
+import { S3ConfigController } from './s3-config.controller';
+import { S3ConfigService } from './s3-config.service';
+
+@Module({
+  imports: [TypeOrmModule.forFeature([UserS3Config]), AuthModule],
+  controllers: [S3ConfigController],
+  providers: [S3ConfigService],
+})
+export class S3ConfigModule {}
