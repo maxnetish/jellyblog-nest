@@ -17,7 +17,7 @@ export class RolesGuard implements CanActivate {
       throw new ApiException(401, 'NOT_AUTHENTICATED', 'not authenticated');
     }
     if (!required.some((role) => user.roles?.includes(role))) {
-      throw new ApiException(403, 'FORBIDDEN', 'admin role required');
+      throw new ApiException(403, 'FORBIDDEN', 'forbidden');
     }
     return true;
   }
