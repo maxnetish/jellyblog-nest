@@ -1,0 +1,52 @@
+<div tuiPlatform="web" class="login-page">
+  <form
+    appearance="floating"
+    tuiCardLarge
+    tuiForm="m"
+    [formRoot]="form"
+    class="login-card"
+    (submit)="onSubmit()"
+  >
+    <header tuiHeader>
+      <h2 tuiTitle>Enter</h2>
+    </header>
+
+    <tui-textfield>
+      <label tuiLabel>Login</label>
+      <input
+        [formField]="form.login"
+        placeholder="Enter login"
+        tuiInput
+      />
+    </tui-textfield>
+    <tui-error [formField]="form.login"/>
+
+    <tui-textfield>
+      <label tuiLabel>Password</label>
+      <input
+        placeholder="Enter passord"
+        tuiInput
+        type="password"
+        [formField]="form.password"
+      />
+      <tui-icon tuiPassword/>
+    </tui-textfield>
+    <tui-error [formField]="form.password"/>
+
+    @if (warn()) {
+      <div
+        appearance="warning"
+        size="m"
+        tuiNotification
+      >
+        {{ warn() }}
+      </div>
+    }
+
+    <footer>
+      <button appearance="primary" size="m" tuiButton type="submit">
+        {{ isRegister() ? 'Register' : 'Login' }}
+      </button>
+    </footer>
+  </form>
+</div>

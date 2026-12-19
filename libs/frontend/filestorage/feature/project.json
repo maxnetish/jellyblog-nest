@@ -1,0 +1,13 @@
+{
+  "name": "frontend-filestorage-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/frontend/filestorage/feature/src",
+  "prefix": "app",
+  "projectType": "library",
+  "tags": [
+    "scope:frontend",
+    "type:feature"
+  ],
+  "// targets": "to see all targets run: nx show project frontend-filestorage-feature --web",
+  "targets": {}
+}

@@ -1,0 +1,40 @@
+:host {
+  display: block;
+}
+
+.button-in-input {
+  min-inline-size: 0;
+  inline-size: 24px;
+}
+
+.avatar-field {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.avatar-textfield {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+
+  // tuiForm задаёт всем tui-error отрицательный margin, компенсируя свой gap.
+  // Здесь зазора нет — ошибка уезжает под textfield.
+  > tui-error {
+    margin-block-start: 0;
+  }
+}
+
+.avatar-preview {
+  flex-shrink: 0;
+}
+
+.avatar-preview-image {
+  display: block;
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+  border: 2px dashed var(--tui-border-normal);
+  border-radius: var(--tui-radius-m);
+
+}

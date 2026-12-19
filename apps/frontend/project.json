@@ -21,9 +21,16 @@
           {
             "glob": "**/*",
             "input": "apps/frontend/public"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/@taiga-ui/icons/src",
+            "output": "assets/taiga-ui/icons"
           }
         ],
         "styles": [
+          "@taiga-ui/styles/taiga-ui-theme.css",
+          "@taiga-ui/styles/taiga-ui-fonts.css",
           "apps/frontend/src/styles.scss"
         ],
         "server": "apps/frontend/src/main.server.ts",
@@ -33,6 +40,11 @@
         "outputMode": "server",
         "security": {
           "allowedHosts": []
+        },
+        "stylePreprocessorOptions": {
+          "includePaths": [
+            "libs/frontend/util/src/styles"
+          ]
         }
       },
       "configurations": {
@@ -40,8 +52,8 @@
           "budgets": [
             {
               "type": "initial",
-              "maximumWarning": "500kb",
-              "maximumError": "1mb"
+              "maximumWarning": "1.2MB",
+              "maximumError": "1.5MB"
             },
             {
               "type": "anyComponentStyle",
@@ -49,7 +61,13 @@
               "maximumError": "8kb"
             }
           ],
-          "outputHashing": "all"
+          "outputHashing": "all",
+          "fileReplacements": [
+            {
+              "replace": "apps/frontend/src/environments/environment.ts",
+              "with": "apps/frontend/src/environments/environment.prod.ts"
+            }
+          ]
         },
         "development": {
           "optimization": false,
@@ -83,6 +101,10 @@
     "test": {
       "executor": "@angular/build:unit-test",
       "options": {
+        "tsConfig": "apps/frontend/tsconfig.spec.json",
+        "setupFiles": [
+          "apps/frontend/src/test-setup.ts"
+        ],
         "watch": false
       }
     },

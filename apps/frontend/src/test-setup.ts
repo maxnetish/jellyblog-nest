@@ -1,0 +1,1 @@
+import '@jellyblog/frontend/testing';

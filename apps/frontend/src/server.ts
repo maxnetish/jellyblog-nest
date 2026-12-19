@@ -5,54 +5,81 @@ import {
   writeResponseToNodeResponse,
 } from '@angular/ssr/node';
 import express from 'express';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { createProxyMiddleware } from 'http-proxy-middleware';
+import { join } from 'node:path';
+import { environment } from './environments/environment';
 
-const serverDistFolder = dirname(fileURLToPath(import.meta.url));
-const browserDistFolder = resolve(serverDistFolder, '../browser');
+const browserDistFolder = join(import.meta.dirname, '../browser');
 
 const app = express();
-const angularApp = new AngularNodeAppEngine();
+const angularApp = new AngularNodeAppEngine({
+  // TODO: This is a security-sensitive option. Remove if not needed. For more information, see https://angular.dev/best-practices/security#configuring-trusted-proxy-headers
+  trustProxyHeaders: ['x-forwarded-host', 'x-forwarded-proto'],
+});
 
-/**
- * Example Express Rest API endpoints can be defined here.
- * Uncomment and define endpoints as necessary.
- *
- * Example:
- * ```ts
- * app.get('/api/**', (req, res) => {
- *   // Handle API request
- * });
- * ```
- */
+if (!environment.production) {
+  app.use(
+    '/api',
+    createProxyMiddleware({
+      target: `${environment.backendProxy}/api`,
+      changeOrigin: true,
+    }),
+  );
+}
 
-/**
- * Serve static files from /browser
- */
 app.use(
   express.static(browserDistFolder, {
     maxAge: '1y',
     index: false,
     redirect: false,
-  })
+  }),
 );
 
-/**
- * Handle all other requests by rendering the Angular application.
- */
-app.use('/**', (req, res, next) => {
+app.use((req, res, next) => {
+  const requestContext = { setCookies: [] as string[] };
   angularApp
-    .handle(req)
-    .then((response) =>
-      response ? writeResponseToNodeResponse(response, res) : next()
-    )
+    .handle(req, requestContext)
+    .then(async (response) => {
+      if (!response) {
+        next();
+        return;
+      }
+
+      // Куки, ротированные бэкендом во время SSR, доставляем браузеру:
+      // authInterceptor складывает Set-Cookie из 401-ответов в REQUEST_CONTEXT,
+      // а writeResponseToNodeResponse вызывает res.setHeader для заголовков SSR.
+      if (requestContext.setCookies.length > 0) {
+        const originalSetHeader = res.setHeader.bind(res);
+        let setHeaderModified = false;
+
+        try {
+          if (response.headers.has('set-cookie')) {
+            res.setHeader = ((name: string, value: string | number | readonly string[]) => {
+              if (name.toLowerCase() === 'set-cookie' && !setHeaderModified) {
+                const existing = Array.isArray(value) ? value : [value as string];
+                originalSetHeader(name, [...existing, ...requestContext.setCookies]);
+                setHeaderModified = true;
+              } else {
+                originalSetHeader(name, value);
+              }
+            }) as typeof res.setHeader;
+          } else {
+            res.setHeader('set-cookie', requestContext.setCookies);
+          }
+
+          await writeResponseToNodeResponse(response, res);
+        } finally {
+          if (setHeaderModified) {
+            res.setHeader = originalSetHeader;
+          }
+        }
+      } else {
+        await writeResponseToNodeResponse(response, res);
+      }
+    })
     .catch(next);
 });
 
-/**
- * Start the server if this module is the main entry point, or it is ran via PM2.
- * The server listens on the port defined by the `PORT` environment variable, or defaults to 4000.
- */
 if (isMainModule(import.meta.url) || process.env['pm_id']) {
   const port = process.env['PORT'] || 4000;
   const server = app.listen(port, async (error?: Error) => {

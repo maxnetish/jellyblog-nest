@@ -1,0 +1,101 @@
+@use 'mixins' as *;
+
+.path-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block-end: 0.5rem;
+}
+
+.path-breadcrumbs {
+  overflow-x: auto;
+  min-inline-size: 0;
+}
+
+.path-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.spacer {
+  flex-grow: 1
+}
+
+.upload-name-option-checkbox {
+  label {
+    @include app-tui-label-with-checkbox();
+
+    &:not(:has(:disabled)) {
+      cursor: pointer;
+    }
+  }
+}
+
+.file-chooser {
+  margin-block-end: 0.5rem;
+}
+
+.file-uploads {
+  padding-block-end: 0.5rem;
+}
+
+.path-current {
+  color: var(--tui-text-primary);
+  font-weight: 600;
+}
+
+.s3-table {
+  @include app-table-fixed-compact();
+
+  td {
+    word-break: break-word;
+  }
+
+  .hover-highlight {
+
+    td {
+      transition-property: background;
+      transition-duration: var(--tui-duration, .3s);
+      transition-timing-function: var(--tui-curve-productive-standard);
+    }
+
+    &:hover {
+      td {
+        background-color: var(--tui-background-base-alt);
+      }
+    }
+  }
+  .hover-highlight:hover {
+    td {
+      background-color: var(--tui-background-base-alt);
+    }
+  }
+
+  .cell-when-table-empty {
+    text-align: center;
+  }
+}
+
+.with-icon {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.icon-up, .icon-folder, .icon-file {
+  color: var(--tui-text-secondary);
+}
+
+.icon-up, .icon-folder {
+  color: var(--tui-status-positive);
+}
+
+.icon-file {
+  color: var(--tui-status-info);
+}
+
+.pointer {
+  cursor: pointer;
+}

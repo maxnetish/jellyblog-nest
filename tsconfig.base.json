@@ -23,6 +23,42 @@
       ],
       "@jellyblog/database": [
         "./libs/database/src/index.ts"
+      ],
+      "@jellyblog/frontend/util": [
+        "./libs/frontend/util/src/index.ts"
+      ],
+      "@jellyblog/frontend/auth/data-access": [
+        "./libs/frontend/auth/data-access/src/index.ts"
+      ],
+      "@jellyblog/frontend/users/data-access": [
+        "./libs/frontend/users/data-access/src/index.ts"
+      ],
+      "@jellyblog/frontend/posts/data-access": [
+        "./libs/frontend/posts/data-access/src/index.ts"
+      ],
+      "@jellyblog/frontend/filestorage/data-access": [
+        "./libs/frontend/filestorage/data-access/src/index.ts"
+      ],
+      "@jellyblog/frontend/auth/feature": [
+        "./libs/frontend/auth/feature/src/index.ts"
+      ],
+      "@jellyblog/frontend/users/feature": [
+        "./libs/frontend/users/feature/src/index.ts"
+      ],
+      "@jellyblog/frontend/posts/feature": [
+        "./libs/frontend/posts/feature/src/index.ts"
+      ],
+      "@jellyblog/frontend/filestorage/feature": [
+        "./libs/frontend/filestorage/feature/src/index.ts"
+      ],
+      "@jellyblog/frontend/admin/feature": [
+        "./libs/frontend/admin/feature/src/index.ts"
+      ],
+      "@jellyblog/frontend/public/feature": [
+        "./libs/frontend/public/feature/src/index.ts"
+      ],
+      "@jellyblog/frontend/testing": [
+        "./libs/frontend/util/src/test-setup/polyfills.ts"
       ]
     }
   },

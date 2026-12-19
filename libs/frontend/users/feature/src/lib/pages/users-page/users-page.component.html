@@ -1,0 +1,172 @@
+<div class="users-page">
+  <header class="page-header">
+    <h1 class="page-title">Users</h1>
+    <span class="total-count">{{ store.total() }} total</span>
+    <button
+      appearance="flat"
+      iconStart="@tui.user-plus"
+      size="s"
+      tuiButton
+      type="button"
+      class="invite-button"
+      title="Invite"
+      (click)="onInvite()"
+    >
+      Invite
+    </button>
+  </header>
+
+  <search tuiSearch>
+    <form [formRoot]="filterForm">
+      <fieldset tuiTextfieldSize="s">
+        <tui-textfield iconStart="@tui.search" [style.max-inline-size.px]="600">
+          <input
+            [formField]="filterForm.search"
+            placeholder="Search"
+            tuiInput
+          />
+        </tui-textfield>
+        <tui-filter
+          [formField]="filterForm.roles"
+          size="s"
+          [items]="roleOptions"
+        />
+      </fieldset>
+    </form>
+  </search>
+
+  <tui-table-pagination
+    [items]="pageSizeOptions"
+    [page]="store.pageNumber()"
+    [size]="store.pageSize()"
+    [total]="store.total()"
+    (paginationChange)="onPagination($event)"
+  />
+
+  <tui-elastic-container class="table-container">
+    @if (store.isLoading() && !store.content().length) {
+      <tui-loader/>
+    } @else {
+      <tui-scrollbar>
+        <div class="users-table">
+          <table>
+            <colgroup>
+              <col/>
+              <col/>
+              <col/>
+              <col/>
+              <col [style.width.px]="54"/>
+            </colgroup>
+            <thead>
+            <tr>
+              <ng-container [ngTemplateOutlet]="sortingTableHeader" [ngTemplateOutletContext]="{
+                  tableSortBy: store.sortBy(),
+                  colFieldName: 'login',
+                  tableSortDir: store.sortDir(),
+                  tableColumnLabel: 'Login',
+                  }"
+              />
+              <th>Full name</th>
+              <th>Roles</th>
+              <ng-container [ngTemplateOutlet]="sortingTableHeader" [ngTemplateOutletContext]="{
+                  tableSortBy: store.sortBy(),
+                  colFieldName: 'created_at',
+                  tableSortDir: store.sortDir(),
+                  tableColumnLabel: 'Created at',
+                  }"
+              />
+              <th></th>
+            </tr>
+            </thead>
+            <tbody>
+              @for (user of store.content(); track user.id) {
+                <tr class="hover-highlight">
+                  <td>{{ user.login }}</td>
+                  <td>{{ user.full_name || '—' }}</td>
+                  <td>
+                    <app-user-roles [user]="user" (rolesChange)="onRolesChange(user.login, $event)"/>
+                  </td>
+                  <td>{{ user.created_at | date: 'dd.MM.yyyy' }}</td>
+                  <td>
+                    <button
+                      appearance="flat-destructive"
+                      iconStart="@tui.user-x"
+                      size="s"
+                      tuiIconButton
+                      type="button"
+                      title="Delete user"
+                      (click)="onDelete(user.login)"
+                    >
+                      Delete user
+                    </button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td [colSpan]="5" class="cell-when-table-empty">No users found</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </tui-scrollbar>
+    }
+  </tui-elastic-container>
+
+  <tui-table-pagination
+    [items]="pageSizeOptions"
+    [page]="store.pageNumber()"
+    [size]="store.pageSize()"
+    [total]="store.total()"
+    (paginationChange)="onPagination($event)"
+  />
+
+  <ng-template #inviteDialog let-observer>
+    <tui-textfield tuiTextfieldSize="m">
+      <label tuiLabel>Link</label>
+      <input [ngModel]="inviteLink" [readonly]="true" tuiInput/>
+    </tui-textfield>
+    <p class="invite-hint">
+      Share this link to invite a new user. The link expires in 24 hours and can only be used once.
+    </p>
+    <footer>
+      <button appearance="primary" tuiButton size="m" type="button" (click)="observer.complete()">
+        Close
+      </button>
+    </footer>
+  </ng-template>
+</div>
+
+
+<ng-template
+  #sortingTableHeader
+  let-tableColumnLabel="tableColumnLabel"
+  let-tableSortBy="tableSortBy"
+  let-colFieldName="colFieldName"
+  let-tableSortDir="tableSortDir"
+>
+  <th
+    [aria-sort]="
+      tableSortBy === colFieldName
+        ? SortDirMap[identitySortOrder(tableSortDir)]?.ariaSort
+        : undefined
+    "
+  >
+    <div>
+      <button
+        type="button"
+        class="sort-button"
+        (click)="store.changeSortBy(colFieldName)"
+      >
+        <span>{{ tableColumnLabel }}</span>
+        @if (tableSortBy === colFieldName) {
+          <tui-icon
+            [icon]="SortDirMap[identitySortOrder(tableSortDir)]?.icon"
+            [style.block-size.px]="20"
+            [style.inline-size.px]="20"
+          />
+        }
+      </button>
+    </div>
+  </th>
+</ng-template>
