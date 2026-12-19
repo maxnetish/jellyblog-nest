@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "dev": "nx run-many --targets serve",
+    "dev": "nx run-many --targets serve --no-tui",
     "test": "nx run-many --targets test",
     "db:up": "docker compose up -d",
     "db:stop": "docker compose stop",
