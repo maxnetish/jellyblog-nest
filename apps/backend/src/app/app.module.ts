@@ -6,8 +6,6 @@ import type { MiddlewareConsumer, NestModule } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
 import { ApiException, type FieldError } from '../common/api-exception';
 import { AuthModule } from '../modules/auth/auth.module';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
 import { HealthModule } from '../modules/health/health.module';
 import { PostsModule } from '../modules/posts/posts.module';
 import { S3ConfigModule } from '../modules/s3-config/s3-config.module';
@@ -36,8 +34,7 @@ const validationPipe = new StandardSchemaValidationPipe({
     PostsModule,
     S3ConfigModule,
   ],
-  controllers: [AppController],
-  providers: [AppService, {provide: APP_PIPE, useValue: validationPipe}],
+  providers: [{ provide: APP_PIPE, useValue: validationPipe }],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {
