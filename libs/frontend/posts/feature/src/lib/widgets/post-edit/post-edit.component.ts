@@ -30,17 +30,16 @@ import {
 import { TuiCardLarge, TuiElasticContainer, TuiForm, TuiHeader } from '@taiga-ui/layout';
 import { debounceTime, firstValueFrom, take } from 'rxjs';
 import { AuthService } from '@jellyblog/frontend/auth/data-access';
-import { userDisplayName } from '@jellyblog/frontend/util';
+import { PostContentComponent, userDisplayName } from '@jellyblog/frontend/util';
 import { SelectFileFromStoreModal } from '@jellyblog/frontend/filestorage/feature';
 import {
   POST_CONTENT_TYPES,
   POST_CONTENT_TYPE_LABELS,
   type PostContentType,
-} from '@jellyblog/frontend/posts/data-access';
+} from '@jellyblog/frontend/util';
 import { postStatusMap, postVisibilityMap } from '@jellyblog/frontend/posts/data-access';
 import { POST_FIELD_VIEW_MODES, type PostFieldViewMode } from '@jellyblog/frontend/posts/data-access';
 import { PostsService } from '@jellyblog/frontend/posts/data-access';
-import { PostContentComponent } from '../post-content/post-content.component';
 import { applyDtoToForm, applyFormValueToDto, createPostForm } from './post-edit.form';
 
 @Component({

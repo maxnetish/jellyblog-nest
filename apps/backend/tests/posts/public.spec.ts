@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { PostsResponse, TagCount } from 'api-interfaces';
+import type { PostResponse, PostsResponse, TagCount } from 'api-interfaces';
 import {
   type ApiError,
   type AuthTestServer,
@@ -318,5 +318,79 @@ describe('Public posts API', () => {
   it('does not shadow the tags route with the private post by id route', async () => {
     const res = await server.request.get('/api/posts/tags').expect(401);
     expect((res.body as ApiError).code).toBe('NOT_AUTHENTICATED');
+  });
+
+  describe('by slug', () => {
+    const bySlug = (slug: string, cookie?: string) => {
+      let request = server.request.get(`/api/public/posts/by-slug/${slug}`);
+      if (cookie) {
+        request = request.set('Cookie', cookie);
+      }
+      return request;
+    };
+
+    it('returns a published public post with its tags for anonymous viewers', async () => {
+      const id = await seedPost(server, {
+        ownerId: authorId,
+        status: 'published',
+        visibility: 'public',
+        slug: 'hello-world',
+        title: 'Hello',
+        tags: ['Go'],
+      });
+
+      const body = (await bySlug('hello-world').expect(200)).body as PostResponse;
+
+      expect(body).toMatchObject({
+        id,
+        owner_id: authorId,
+        slug: 'hello-world',
+        title: 'Hello',
+        status: 'published',
+        visibility: 'public',
+        tags: ['Go'],
+      });
+    });
+
+    it('returns the same 404 for an unknown slug and for a draft', async () => {
+      await seedPost(server, {
+        ownerId: authorId,
+        status: 'draft',
+        visibility: 'public',
+        slug: 'draft-post',
+      });
+
+      for (const slug of ['draft-post', 'missing-post']) {
+        const res = await bySlug(slug).expect(404);
+        expect((res.body as ApiError).code).toBe('NOT_FOUND');
+      }
+    });
+
+    it('returns a private post to its owner only, even for admins', async () => {
+      await seedPost(server, {
+        ownerId: authorId,
+        status: 'published',
+        visibility: 'private',
+        slug: 'private-post',
+      });
+
+      await bySlug('private-post').expect(404);
+      await bySlug('private-post', otherCookie).expect(404);
+      await bySlug('private-post', adminCookie).expect(404);
+      await bySlug('private-post', authorCookie).expect(200);
+    });
+
+    it('returns a registered post to any authenticated user only', async () => {
+      await seedPost(server, {
+        ownerId: authorId,
+        status: 'published',
+        visibility: 'registered',
+        slug: 'registered-post',
+      });
+
+      await bySlug('registered-post').expect(404);
+      await bySlug('registered-post', readerCookie).expect(200);
+      await bySlug('registered-post', adminCookie).expect(200);
+    });
   });
 });

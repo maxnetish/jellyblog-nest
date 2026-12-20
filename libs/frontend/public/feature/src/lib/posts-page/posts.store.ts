@@ -4,7 +4,7 @@ import { isPlatformServer } from '@angular/common';
 import { TuiNotificationService } from '@taiga-ui/core';
 import { patchState, signalMethod, signalStore, withMethods, withState } from '@ngrx/signals';
 import { catchError, of, tap } from 'rxjs';
-import { PublicPostsService } from '@jellyblog/frontend/posts/data-access';
+import { PublicPostsService } from '../public-posts.service';
 
 type PublicPostsState = {
   /** То, что отдаёт GET /api/public/posts для текущих page/tag. */
@@ -24,6 +24,7 @@ const initialState: PublicPostsState = {
 };
 
 export const PostsStore = signalStore(
+  {providedIn: 'root'},
   withState(initialState),
   withMethods((store) => {
     const publicPostsService = inject(PublicPostsService);

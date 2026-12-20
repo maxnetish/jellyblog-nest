@@ -1,5 +1,5 @@
 import { CreatePostRequest } from 'api-interfaces';
-import { PostContentType } from '@jellyblog/frontend/posts/data-access';
+import { PostContentType } from '@jellyblog/frontend/util';
 
 /** Поля старого формата, которые участвуют в маппинге (остальные игнорируются). */
 interface OldPost {

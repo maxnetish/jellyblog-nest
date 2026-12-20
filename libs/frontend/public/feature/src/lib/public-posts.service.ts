@@ -1,4 +1,4 @@
-import { PostsResponse } from 'api-interfaces';
+import { PostResponse, PostsResponse } from 'api-interfaces';
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -43,8 +43,16 @@ export class PublicPostsService {
       params: {
         page,
         per_page,
-        ...(tag ? { tags: tag } : {}),
+        ...(
+          tag ? {tags: tag} : {}
+        ),
       },
     });
+  }
+
+  getPublicPost({slug}: { slug: string }) {
+    return this.http.get<PostResponse>(
+      `${this.baseUrl}/by-slug/${slug}`,
+    );
   }
 }

@@ -10,6 +10,10 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Server,
   },
   {
+    path: 'post/:slug',
+    renderMode: RenderMode.Server,
+  },
+  {
     path: 'admin',
     renderMode: RenderMode.Client,
   },

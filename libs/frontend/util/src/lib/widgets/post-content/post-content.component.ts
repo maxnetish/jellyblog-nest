@@ -5,8 +5,8 @@ import {
   inject,
   input,
 } from '@angular/core';
-import { type PostContentType } from '@jellyblog/frontend/posts/data-access';
-import { MarkedCustom } from '@jellyblog/frontend/util';
+import { type PostContentType } from './../../api/post-content-type';
+import { MarkedCustom } from './../../utils/marked-custom';
 
 // We use angular sanitizer instead of dompurify because dompurify hangs in SSR render
 

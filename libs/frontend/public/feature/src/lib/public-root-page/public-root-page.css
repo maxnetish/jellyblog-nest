@@ -26,7 +26,7 @@
   display: block;
   object-fit: contain;
   border: dashed 2px var(--tui-border-normal);
-  border-radius: var(--tui-border-radius);
+  border-radius: var(--tui-radius-s);
   width: 50px;
   height: 50px;
 }
@@ -34,11 +34,27 @@
 .main-footer {
   display: flex;
   justify-content: space-around;
+  border-top: dashed 2px var(--tui-border-normal);
+  padding-top: 1rem;
+  padding-bottom: 1rem;
 }
 
 .main-content {
   margin-top: 1rem;
-  margin-bottom: 1rem;
   padding: 0 0.5rem 1rem 0.5rem;
-  border-bottom: dashed 2px var(--tui-border-normal);
+}
+
+.top-progress-line {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 100%;
+  background: linear-gradient(90deg, var(--tui-status-info-pale), var(--tui-status-info));
+  z-index: 9999;
+  animation: loading 1.5s infinite ease-in-out;
+}
+@keyframes loading {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
 }

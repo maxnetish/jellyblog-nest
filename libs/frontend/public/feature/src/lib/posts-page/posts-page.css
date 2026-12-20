@@ -25,7 +25,7 @@ ul.posts-list {
   height: 100px;
   object-fit: contain;
   border: 2px dashed var(--tui-border-normal);
-  border-radius: var(--tui-border-radius);
+  border-radius: var(--tui-radius-m);
 }
 
 .text-pane {

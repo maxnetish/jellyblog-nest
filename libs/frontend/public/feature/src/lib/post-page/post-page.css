@@ -1,0 +1,40 @@
+:host {
+  display: block;
+}
+
+.post-header {
+  display: flex;
+  gap: 1rem;
+}
+
+.post-mini-card-thumb {
+  display: block;
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+  border: 2px dashed var(--tui-border-normal);
+  border-radius: var(--tui-radius-m);
+}
+
+.text-pane {
+  flex-grow: 1;
+}
+
+.post-mini-card-title {
+  font: var(--tui-typography-heading-h5);
+  margin: 0 0 0.5rem 0;
+  hyphens: auto;
+}
+
+.post-mini-card-subtitle {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 0 0 0.5rem 0;
+}
+
+.post-mini-card-datetime {
+  font: var(--tui-typography-body-s);
+  color: var(--tui-text-secondary);
+}

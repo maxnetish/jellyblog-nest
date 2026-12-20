@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, In, QueryFailedError, Repository, type SelectQueryBuilder } from 'typeorm';
+import { DataSource, Equal, In, QueryFailedError, Repository, type SelectQueryBuilder } from 'typeorm';
 import { Post, PostTag, Tag } from '@jellyblog/database';
 import type {
   CreatePostRequest,
@@ -33,7 +33,8 @@ export class PostsService {
     @InjectRepository(PostTag)
     private readonly postTags: Repository<PostTag>,
     private readonly dataSource: DataSource,
-  ) {}
+  ) {
+  }
 
   /** POST /posts: creates a post or updates an existing one owned by the actor. */
   async upsert(
@@ -45,7 +46,7 @@ export class PostsService {
 
     try {
       return await this.dataSource.transaction(async (manager) => {
-        const existing = await manager.findOne(Post, { where: { id: request.id } });
+        const existing = await manager.findOne(Post, {where: {id: request.id}});
         if (existing && existing.ownerId !== actorId) {
           throw new ApiException(403, 'FORBIDDEN', 'forbidden - not post owner');
         }
@@ -78,22 +79,28 @@ export class PostsService {
         await manager.save(post);
 
         if (tags.length) {
-          await manager.upsert(Tag, tags.map((name) => ({ name })), ['name']);
+          await manager.upsert(Tag, tags.map((name) => (
+            {name}
+          )), ['name']);
         }
-        await manager.delete(PostTag, { postId: post.id });
+        await manager.delete(PostTag, {postId: post.id});
         if (tags.length) {
           await manager.insert(
             PostTag,
-            tags.map((tagName) => ({ postId: post.id, tagName })),
+            tags.map((tagName) => (
+              {postId: post.id, tagName}
+            )),
           );
         }
 
-        return { post: toPostResponse(post, tags), created: !existing };
+        return {post: toPostResponse(post, tags), created: !existing};
       });
     } catch (error) {
       if (
         error instanceof QueryFailedError &&
-        (error.driverError as { code?: string }).code === '23505'
+        (
+          error.driverError as { code?: string }
+        ).code === '23505'
       ) {
         throw new ApiException(409, 'SLUG_EXISTS', 'slug already exists');
       }
@@ -108,11 +115,11 @@ export class PostsService {
   async list(actor: Express.User, query: PostsRequest): Promise<PostsResponse> {
     const qb = this.posts.createQueryBuilder('p');
     if (!actor.roles.includes('admin')) {
-      qb.andWhere('p.owner_id = :ownerId', { ownerId: actor.id });
+      qb.andWhere('p.owner_id = :ownerId', {ownerId: actor.id});
     }
     this.applyListFilters(qb, query);
     if (query.status?.length) {
-      qb.andWhere('p.status IN (:...status)', { status: query.status });
+      qb.andWhere('p.status IN (:...status)', {status: query.status});
     }
     return this.runList(qb, query);
   }
@@ -122,6 +129,33 @@ export class PostsService {
     this.applyVisibilityFilter(qb, viewer);
     this.applyListFilters(qb, query);
     return this.runList(qb, query);
+  }
+
+  async getPublic({viewer, slug}: { viewer?: Viewer, slug: string }) {
+    const post = await this.posts.findOneBy({slug: Equal(slug)});
+
+    // Если не найдено по такому slug
+    if (!post) {
+      throw new ApiException(404, 'NOT_FOUND', 'not found');
+    }
+
+    // Если не опубликовано
+    if (post.status !== 'published') {
+      throw new ApiException(404, 'NOT_FOUND', 'not found');
+    }
+
+    // Если только для себя и запрашивает не владелец
+    if (post.visibility === 'private' && post.ownerId !== viewer?.id) {
+      throw new ApiException(404, 'NOT_FOUND', 'not found');
+    }
+
+    // Если пост только для зареганных и запрашивает пользак не залогиненный или без ролей
+    if (post.visibility === 'registered' && !viewer?.roles?.length) {
+      throw new ApiException(404, 'NOT_FOUND', 'not found');
+    }
+
+    // Проверки прошли, надо обогатить
+    return this.respond(post);
   }
 
   async updateStatus(actor: Express.User, id: string, status: PostStatus): Promise<PostResponse> {
@@ -145,7 +179,7 @@ export class PostsService {
   }
 
   async remove(id: string): Promise<void> {
-    const { affected } = await this.posts.delete({ id });
+    const {affected} = await this.posts.delete({id});
     if (!affected) {
       throw new ApiException(404, 'NOT_FOUND', 'not found');
     }
@@ -165,11 +199,13 @@ export class PostsService {
     this.applyVisibilityFilter(qb, viewer);
 
     const rows = await qb.getRawMany<{ tag: string; count: string | number }>();
-    return rows.map((row) => ({ tag: row.tag, count: Number(row.count) }));
+    return rows.map((row) => (
+      {tag: row.tag, count: Number(row.count)}
+    ));
   }
 
   private async findPost(id: string): Promise<Post> {
-    const post = await this.posts.findOne({ where: { id } });
+    const post = await this.posts.findOne({where: {id}});
     if (!post) {
       throw new ApiException(404, 'NOT_FOUND', 'not found');
     }
@@ -196,7 +232,7 @@ export class PostsService {
     if (viewer) {
       qb.andWhere(
         `(p.visibility IN ('public', 'registered') OR p.owner_id = :viewerId)`,
-        { viewerId: viewer.id },
+        {viewerId: viewer.id},
       );
       return;
     }
@@ -210,7 +246,7 @@ export class PostsService {
     if (query.search) {
       qb.andWhere(
         '(p.title ILIKE :search OR p.annotation ILIKE :search OR p.content ILIKE :search)',
-        { search: `%${query.search}%` },
+        {search: `%${query.search}%`},
       );
     }
 
@@ -218,7 +254,7 @@ export class PostsService {
       qb.andWhere(
         `EXISTS (SELECT 1 FROM post_tags pt WHERE pt.post_id = p.id
                  AND lower(pt.tag_name) IN (:...tags))`,
-        { tags: query.tags.map((tag) => tag.toLowerCase()) },
+        {tags: query.tags.map((tag) => tag.toLowerCase())},
       );
     }
 
@@ -245,7 +281,9 @@ export class PostsService {
         query.sort_dir.toUpperCase() as 'ASC' | 'DESC',
         query.sort_by === 'author' ? 'NULLS LAST' : undefined,
       )
-      .skip((query.page - 1) * query.per_page)
+      .skip((
+        query.page - 1
+      ) * query.per_page)
       .take(query.per_page)
       .getManyAndCount();
 
@@ -272,8 +310,8 @@ export class PostsService {
       return tagsByPost;
     }
     const links = await this.postTags.find({
-      where: { postId: In(postIds) },
-      order: { tagName: 'ASC' },
+      where: {postId: In(postIds)},
+      order: {tagName: 'ASC'},
     });
     for (const link of links) {
       const tags = tagsByPost.get(link.postId) ?? [];

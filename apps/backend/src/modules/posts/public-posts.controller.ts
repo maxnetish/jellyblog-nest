@@ -1,5 +1,5 @@
-import { Controller, Get, Query, Req, UseGuards } from '@nestjs/common';
-import { ApiOkResponse, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, Param, Query, Req, UseGuards } from '@nestjs/common';
+import { ApiOkResponse, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
 import {
   PublicPostsSortKey,
@@ -10,7 +10,7 @@ import {
   type PublicPostsRequest,
   type PostsResponse,
   type TagCountsRequest,
-  type TagCountsResponse,
+  type TagCountsResponse, postResponseSchema,
 } from 'api-interfaces';
 import { OptionalAuthGuard } from '../auth/auth.guard';
 import { PostsService } from './posts.service';
@@ -29,6 +29,19 @@ export class PublicPostsController {
     @Query({ schema: tagCountsRequestSchema }) query: TagCountsRequest,
   ): Promise<TagCountsResponse> {
     return this.posts.tagCounts(req.user ?? null, query.limit);
+  }
+
+  @Get('by-slug/:slug')
+  @ApiParam({ name: 'slug' })
+  @ApiOkResponse({ standardSchema: postResponseSchema })
+  get(
+    @Req() req: Request,
+    @Param('slug') slug: string,
+    ) {
+    return this.posts.getPublic({
+      viewer: req.user ?? null,
+      slug,
+    });
   }
 
   @Get()

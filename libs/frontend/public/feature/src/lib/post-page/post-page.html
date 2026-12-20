@@ -1,0 +1,36 @@
+@if (!postData()) {
+  <div>Nothing here</div>
+}
+
+@if (postData(); as postData) {
+  <article>
+    <div class="post-header">
+      @if (postData.thumbnail_url) {
+        <div class="media-pane">
+          <img class="post-mini-card-thumb" alt="" loading="lazy" [src]="postData.thumbnail_url"/>
+        </div>
+      }
+      <div class="text-pane">
+        <h5 class="post-mini-card-title">{{ postData.title }}</h5>
+        <div class="post-mini-card-subtitle">
+          <time class="post-mini-card-datetime">{{ postData.created_at | date: 'mediumDate' }}</time>
+          <div>
+            @for (tag of postData.tags; track tag) {
+              <a
+                class="post-mini-card-tag"
+                [routerLink]="['/posts']"
+                [queryParams]="{tag: tag}"
+                queryParamsHandling="replace">{{ tag }}
+              </a>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+    <app-post-content
+      class="post-mini-card-annotation"
+      [source]="postData.content"
+      [contentType]="postData.content_type"
+    ></app-post-content>
+  </article>
+}

@@ -1,0 +1,73 @@
+@if (store.pageData(); as pageData) {
+  <div #headAncor></div>
+  <ul class="posts-list">
+    @for (post of pageData.content; track post.id) {
+      <li class="post-mini-card">
+        <article>
+          @if (post.thumbnail_url) {
+            <div class="media-pane">
+              <img class="post-mini-card-thumb" alt="" loading="lazy" [src]="post.thumbnail_url"/>
+            </div>
+          }
+          <div class="text-pane">
+            <h5 class="post-mini-card-title">
+              <a class="title-link" [routerLink]="['/post', post.slug]">
+                {{ post.title }}
+              </a>
+            </h5>
+            <div class="post-mini-card-subtitle">
+              <time class="post-mini-card-datetime">{{ post.created_at | date: 'mediumDate' }}</time>
+              @for (tag of post.tags; track tag) {
+                <a
+                  class="post-mini-card-tag"
+                  [routerLink]="['/posts']"
+                  [queryParams]="{tag: tag}"
+                  queryParamsHandling="replace">{{ tag }}
+                </a>
+              }
+            </div>
+            @if (post.annotation) {
+              <app-post-content
+                class="post-mini-card-annotation"
+                [source]="post.annotation"
+                [contentType]="post.content_type"
+              ></app-post-content>
+            }
+          </div>
+        </article>
+      </li>
+    }
+  </ul>
+  <div class="pagination">
+    <div>
+      @if (pageData.pagination.page > 1) {
+        <a
+          appearance="secondary-grayscale"
+          size="s"
+          tuiButton
+          type="button"
+          [routerLink]="['/posts']"
+          [queryParams]="{page: pageData.pagination.page - 1}"
+          (click)="willScrollAfterNavigate = true"
+        >
+          &larr;&nbsp;Back
+        </a>
+      }
+    </div>
+    <div>
+      @if (pageData.pagination.page < pageData.pagination.total_pages) {
+        <a
+          appearance="secondary-grayscale"
+          size="s"
+          tuiButton
+          type="button"
+          [routerLink]="['/posts']"
+          [queryParams]="{page: pageData.pagination.page + 1}"
+          (click)="willScrollAfterNavigate = true"
+        >
+          Onward&nbsp;&rarr;
+        </a>
+      }
+    </div>
+  </div>
+}

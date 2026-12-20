@@ -3,15 +3,14 @@ import {
   ChangeDetectionStrategy,
   Component, effect,
   ElementRef,
-  inject, Injector,
+  inject,
   viewChild,
 } from '@angular/core';
 import { ActivatedRoute, ParamMap, RouterLink } from '@angular/router';
 import { skip } from 'rxjs';
 import { PostsStore } from './posts.store';
-import { PostContentComponent } from '../../widgets/post-content/post-content.component';
-import { TuiElasticContainer } from '@taiga-ui/layout';
 import { TuiButton } from '@taiga-ui/core';
+import { PostContentComponent } from '@jellyblog/frontend/util';
 
 /** Парсит page/tag из query-параметров роута; невалидный page → первая страница. */
 function readRouteParams(map: ParamMap): { page: number; tag: string | null } {
@@ -24,17 +23,16 @@ function readRouteParams(map: ParamMap): { page: number; tag: string | null } {
 
 @Component({
   selector: 'app-posts-page',
-  imports: [DatePipe, PostContentComponent, RouterLink, TuiElasticContainer, TuiButton],
+  imports: [DatePipe, RouterLink, TuiButton, PostContentComponent],
   templateUrl: './posts-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [PostsStore],
+  // providers: [PostsStore],
   styleUrl: 'posts-page.css',
 })
 export class PostsPage {
   protected readonly store = inject(PostsStore);
 
   private readonly headAncorRef = viewChild<ElementRef<HTMLElement>>('headAncor');
-  private readonly injector = inject(Injector);
 
   // Признак, что изменили страницу пейджинации, после получения данных - подкрутка к начале
   private willScrollAfterNavigate = false;

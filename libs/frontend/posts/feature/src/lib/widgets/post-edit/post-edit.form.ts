@@ -3,7 +3,7 @@ import { form, validateStandardSchema } from '@angular/forms/signals';
 import { customAlphabet } from 'nanoid';
 import { emptyToNull } from '@jellyblog/frontend/util';
 import { Attachment, CreatePostRequest, createPostRequestSchema } from 'api-interfaces';
-import { PostContentType } from '@jellyblog/frontend/posts/data-access';
+import { PostContentType } from '@jellyblog/frontend/util';
 import { PostResponse, PostStatus, PostVisibility } from '@jellyblog/frontend/posts/data-access';
 
 /** Модель формы: редактируемые поля + server-controlled поля для отображения. */

@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { TuiNotificationService } from '@taiga-ui/core';
 import { PostSummary } from '@jellyblog/frontend/posts/data-access';
-import { PublicPostsService } from '@jellyblog/frontend/posts/data-access';
+import { PublicPostsService } from '../public-posts.service';
 import { PostsStore } from './posts.store';
 
 function post(id: string): PostSummary {
