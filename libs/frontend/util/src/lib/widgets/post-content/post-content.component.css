@@ -1,0 +1,105 @@
+.post-content {
+    overflow-wrap: break-word;
+    hyphens: auto;
+
+    font: var(--tui-typography-body-m);
+
+    color: var(--tui-text-primary);
+
+    :is(h1, h2, h3, h4, h5, h6) {
+        margin: 0.5rem 0 1rem 0;
+    }
+
+    h1 {
+        font: var(--tui-typography-heading-h1);
+    }
+
+    h2 {
+        font: var(--tui-typography-heading-h2);
+    }
+
+    h3 {
+        font: var(--tui-typography-heading-h3);
+    }
+
+    h4 {
+        font: var(--tui-typography-heading-h4);
+    }
+
+    h5 {
+        font: var(--tui-typography-heading-h5);
+    }
+
+    h6 {
+        font: var(--tui-typography-heading-h6);
+    }
+
+    /*strong {*/
+    /*    color: var(--tui-text-secondary);*/
+    /*}*/
+
+    code {
+        /*color: var(--tui-text-secondary);*/
+        background-color: var(--tui-background-neutral-1);
+        padding: 0 0.3em;
+        border-radius: 4px;
+    }
+
+    a {
+        color: var(--tui-text-action);
+        background-color: var(--tui-background-neutral-1);
+        padding: 0 0.3em;
+        border-radius: 4px;
+        &:hover {
+            color: var(--tui-text-action-hover);
+            background-color: var(--tui-background-neutral-1-pressed);
+        }
+    }
+
+    pre {
+        padding: 1rem;
+        border-radius: 8px;
+        overflow-x: auto;
+        background-color: var(--tui-background-neutral-1);
+
+        code {
+            background-color: transparent;
+        }
+    }
+
+    blockquote {
+        margin: 1rem 0;
+        padding-left: 1rem;
+        border-left: 4px dashed var(--tui-border-normal);
+        color: var(--tui-text-secondary);
+    }
+
+    img {
+        max-width: 100%;
+        height: auto;
+    }
+
+    /* Без горизонтального скролла. Если захрчется - то через кастомный рендерер надо будет добавить обертку таблице для скролл-хоста */
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        overflow-x: auto;
+        display: block;
+
+        :is(th, td) {
+            border: 1px solid var(--tui-border-normal); /* или currentColor / color-mix для автоподстройки под тему */
+            padding: 0.5rem;
+        }
+
+        th {
+            background-color: var(--tui-background-neutral-1);
+        }
+    }
+
+    hr {
+        border: none;
+        height: 2px;
+        background-color: var(--tui-border-normal);
+        margin: 1rem 0;
+    }
+}

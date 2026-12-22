@@ -3,7 +3,7 @@ import {
   Component,
   computed,
   inject,
-  input,
+  input, ViewEncapsulation,
 } from '@angular/core';
 import { type PostContentType } from './../../api/post-content-type';
 import { MarkedCustom } from './../../utils/marked-custom';
@@ -14,6 +14,8 @@ import { MarkedCustom } from './../../utils/marked-custom';
   selector: 'app-post-content',
   template: `<div class="post-content" [innerHTML]="htmlContent()"></div>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: 'post-content.component.css',
+  encapsulation: ViewEncapsulation.None,
 })
 export class PostContentComponent {
   private readonly markedCustom = inject(MarkedCustom);
