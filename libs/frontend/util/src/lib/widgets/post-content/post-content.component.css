@@ -2,7 +2,7 @@
     overflow-wrap: break-word;
     hyphens: auto;
 
-    font: var(--tui-typography-body-m);
+    font: var(--tui-typography-body-s);
 
     color: var(--tui-text-primary);
 

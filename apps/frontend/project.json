@@ -30,7 +30,6 @@
         ],
         "styles": [
           "@taiga-ui/styles/taiga-ui-theme.css",
-          "@taiga-ui/styles/taiga-ui-fonts.css",
           "apps/frontend/src/styles.scss"
         ],
         "server": "apps/frontend/src/main.server.ts",

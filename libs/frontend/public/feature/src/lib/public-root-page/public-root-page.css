@@ -1,7 +1,8 @@
 :host {
   display: block;
 
-  --jb-max-content-width: 80ch;
+  /* We should use absolute units. Else 80ch depends on loaded font at moment. So content column may blink. */
+  --jb-max-content-width: 700px;
 }
 
 .main-row {

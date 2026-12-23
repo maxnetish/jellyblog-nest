@@ -1,11 +1,4 @@
 /* You can add global styles to this file, and also import other style files */
 
-.rotating-icon {
-  animation: spin-center 2s linear infinite;
-  display: inline-block;
-}
-
-@keyframes spin-center {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
+// taiga ui fonts, same as in @taiga-ui/styles/taiga-ui-fonts.css
+@import 'https://fonts.googleapis.com/css2?family=Manrope:wght@500;800&display=swap';
