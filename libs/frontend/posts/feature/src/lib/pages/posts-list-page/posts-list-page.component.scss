@@ -75,3 +75,19 @@
   font-weight: 700;
   color: var(--tui-text-secondary);
 }
+
+.cell-with-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.fix-v-2px {
+  transform: translateY(2px);
+}
+
+.row-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

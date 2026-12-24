@@ -5,7 +5,7 @@ import { FormField, FormRoot } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { TuiTablePagination, TuiTablePaginationEvent } from '@taiga-ui/addon-table';
 import {
-  TuiButton,
+  TuiButton, TuiCheckbox,
   TuiDataList,
   TuiDropdown,
   TuiIcon,
@@ -31,6 +31,7 @@ import {
 } from './posts-list-page-filter.form';
 import { PostActionsMenuComponent } from './post-actions-menu/post-actions-menu.component';
 import { PostsStore } from './posts.store';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-posts-list-page',
@@ -59,6 +60,8 @@ import { PostsStore } from './posts.store';
     FormRoot,
     FormField,
     PostActionsMenuComponent,
+    TuiCheckbox,
+    FormsModule,
   ],
   templateUrl: './posts-list-page.component.html',
   styleUrl: './posts-list-page.component.scss',
@@ -75,6 +78,11 @@ export class PostsListPageComponent {
 
   /** Состояние дропдауна кнопки импорта. */
   protected readonly importOpen = signal(false);
+
+  /**
+   * Состояние дропдауна кнопки Checked
+   */
+  protected readonly withCheckedOpen = signal(false);
 
   /** Колонка author показывается только админу. */
   protected readonly isAdmin = computed(() => !!this.currentUser()?.roles?.includes('admin'));
@@ -124,6 +132,11 @@ export class PostsListPageComponent {
   protected onImportOldFormat(): void {
     this.importOpen.set(false);
     this.openOldFormatFileDialog();
+  }
+
+  protected onDownloadChecked() {
+    this.withCheckedOpen.set(false);
+    this.store.downloadCheckedPosts();
   }
 
   /**

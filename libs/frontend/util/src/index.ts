@@ -13,5 +13,6 @@ export * from './lib/utils/marked-custom';
 export * from './lib/utils/unwrap-array-type';
 export * from './lib/utils/unwrap-signal-type';
 export * from './lib/utils/validators/not-blank';
+export * from './lib/utils/download-as-json';
 export * from './lib/zod/empty';
 export * from './lib/widgets/post-content/post-content.component';

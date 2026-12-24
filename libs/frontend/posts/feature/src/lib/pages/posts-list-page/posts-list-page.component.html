@@ -43,7 +43,7 @@
     </form>
   </search>
 
-  <div>
+  <div class="row-buttons">
     <button
       appearance="flat"
       size="s"
@@ -59,6 +59,25 @@
     <ng-template #importMenu>
       <tui-data-list>
         <button tuiOption type="button" (click)="onImportOldFormat()">Old post format</button>
+      </tui-data-list>
+    </ng-template>
+
+    <button
+      [disabled]="store.checkedRows().length === 0"
+      appearance="flat"
+      size="s"
+      tuiButton
+      tuiChevron
+      type="button"
+      [tuiDropdown]="withCheckedMenu"
+      [tuiDropdownOpen]="withCheckedOpen()"
+      (tuiDropdownOpenChange)="withCheckedOpen.set($event)"
+    >
+      Checked ({{ store.checkedRows().length }})
+    </button>
+    <ng-template #withCheckedMenu>
+      <tui-data-list>
+        <button tuiOption type="button" (click)="onDownloadChecked()">Download</button>
       </tui-data-list>
     </ng-template>
   </div>
@@ -79,6 +98,7 @@
         <div class="posts-table">
           <table>
             <colgroup>
+              <col [style.width.px]="32">
               @if (isAdmin()) {
                 <col [style.width.px]="150"/>
               }
@@ -86,11 +106,19 @@
               <col/>
               <col/>
               <col [style.width.px]="190"/>
-              <col [style.width.px]="120"/>
               <col [style.width.px]="48"/>
             </colgroup>
             <thead>
             <tr>
+              <th>
+                <input
+                  type="checkbox"
+                  tuiCheckbox size="s"
+                  [ngModel]="store.checkedAllValue()"
+                  (ngModelChange)="store.checkedAllToggle({checked: $event})"
+                  class="fix-v-2px"
+                />
+              </th>
               @if (isAdmin()) {
                 <ng-container [ngTemplateOutlet]="sortingTableHeader" [ngTemplateOutletContext]="{
                     tableSortBy: store.sortBy(),
@@ -115,7 +143,6 @@
                   }"
               />
               <th>Tags</th>
-              <th>Visibility</th>
               <th>Status</th>
               <th></th>
             </tr>
@@ -123,6 +150,15 @@
             <tbody>
               @for (post of store.content(); track post.id) {
                 <tr class="hover-highlight">
+                  <td>
+                    <input
+                      type="checkbox"
+                      tuiCheckbox size="s"
+                      [ngModel]="store.checkedIds().includes(post.id)"
+                      (ngModelChange)="store.checkedRowToggle({id: post.id, checked: $event})"
+                      class="fix-v-2px"
+                    />
+                  </td>
                   @if (isAdmin()) {
                     <td>{{ post.author || '—' }}</td>
                   }
@@ -142,18 +178,21 @@
                     }
                   </td>
                   <td>
-                    <span
-                      [appearance]="postVisibilityMap[post.visibility].badgeAppearance"
-                      [iconStart]="postVisibilityMap[post.visibility].iconStart"
-                      tuiBadge
-                    >
-                      {{ postVisibilityMap[post.visibility].label }}
-                    </span>
-                  </td>
-                  <td>
-                    <span [appearance]="postStatusMap[post.status].badgeAppearance" tuiBadge>
-                      {{ postStatusMap[post.status].label }}
-                    </span>
+                    <div class="cell-with-badges">
+                      <span
+                        [appearance]="postStatusMap[post.status].badgeAppearance"
+                        tuiBadge
+                      >
+                        {{ postStatusMap[post.status].label }}
+                      </span>
+                      <span
+                        [appearance]="postVisibilityMap[post.visibility].badgeAppearance"
+                        [iconStart]="postVisibilityMap[post.visibility].iconStart"
+                        tuiBadge
+                      >
+                        {{ postVisibilityMap[post.visibility].label }}
+                      </span>
+                    </div>
                   </td>
                   <td>
                     <app-post-actions-menu [canDelete]="isAdmin()" [post]="post"/>
