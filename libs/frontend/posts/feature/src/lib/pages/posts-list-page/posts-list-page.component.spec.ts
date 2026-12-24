@@ -203,6 +203,27 @@ describe('PostsListPageComponent', () => {
     expect(input?.accept).toContain('application/json');
   });
 
+  it('opens a json file picker on the Current post format option', async () => {
+    const fixture = await setup(['admin']);
+    const clickSpy = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => undefined);
+
+    const importButton = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button'),
+    ).find((button) => button.textContent?.trim() === 'Import from file');
+    importButton?.click();
+    await fixture.whenStable();
+
+    const option = Array.from(document.querySelectorAll<HTMLButtonElement>('button[tuioption]')).find(
+      (button) => button.textContent?.trim() === 'Current post format',
+    );
+    option?.click();
+    await fixture.whenStable();
+
+    const input = clickSpy.mock.instances[0] as HTMLInputElement;
+    expect(input?.type).toBe('file');
+    expect(input?.accept).toContain('application/json');
+  });
+
   it('imports posts from a selected file', async () => {
     const fixture = await setup(['admin']);
     const component = fixture.debugElement.query(By.directive(PostsListPageComponent))
@@ -224,7 +245,7 @@ describe('PostsListPageComponent', () => {
       { type: 'application/json' },
     );
 
-    await component['importFile'](file);
+    await component['importFromFileOldFormat'](file);
 
     expect(upsert).toHaveBeenCalledWith({
       request: expect.objectContaining({
@@ -243,13 +264,63 @@ describe('PostsListPageComponent', () => {
     expect(getPosts).toHaveBeenCalledTimes(2);
   });
 
+  it('imports posts of the current format from a selected file', async () => {
+    const fixture = await setup(['admin']);
+    const component = fixture.debugElement.query(By.directive(PostsListPageComponent))
+      .componentInstance as PostsListPageComponent;
+    const file = new File(
+      [
+        JSON.stringify([
+          {
+            id: '65bcb9c239',
+            owner_id: 'owner-1',
+            author: 'admin',
+            status: 'published',
+            visibility: 'public',
+            thumbnail_url: null,
+            slug: 'three-old-ladies',
+            title: 'Current post',
+            annotation: 'Brief text',
+            content: 'Body',
+            content_type: 'md',
+            tags: ['Венеция'],
+            attachments: [],
+            created_at: '2009-01-10T16:22:00.000Z',
+            updated_at: '2018-03-03T14:25:03.684Z',
+          },
+        ]),
+      ],
+      'current.json',
+      { type: 'application/json' },
+    );
+
+    await component['importFromFileCurrentFormat'](file);
+
+    expect(upsert).toHaveBeenCalledWith({
+      request: expect.objectContaining({
+        id: '65bcb9c239',
+        author: 'alice',
+        slug: 'three-old-ladies',
+        title: 'Current post',
+        annotation: 'Brief text',
+        content: 'Body',
+        contentType: 'md',
+        tags: ['Венеция'],
+        created_at: '2009-01-10T16:22:00.000Z',
+        updated_at: '2018-03-03T14:25:03.684Z',
+      }),
+    });
+    expect(upsert.mock.calls[0][0].request).not.toHaveProperty('owner_id');
+    expect(getPosts).toHaveBeenCalledTimes(2);
+  });
+
   it('shows an error notification for an invalid file', async () => {
     const fixture = await setup(['admin']);
     const component = fixture.debugElement.query(By.directive(PostsListPageComponent))
       .componentInstance as PostsListPageComponent;
     const file = new File(['not json'], 'old.json', { type: 'application/json' });
 
-    await component['importFile'](file);
+    await component['importFromFileOldFormat'](file);
 
     expect(openNotification).toHaveBeenCalledWith(
       expect.any(String),

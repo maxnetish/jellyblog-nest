@@ -23,6 +23,7 @@ import { AuthService } from '@jellyblog/frontend/auth/data-access';
 import { userDisplayName } from '@jellyblog/frontend/util';
 import { SortDir, SortDirMap } from '@jellyblog/frontend/util';
 import { PostStatus, postStatusMap, postVisibilityMap } from '@jellyblog/frontend/posts/data-access';
+import { currentPostsToCreateRequests } from './current-post-format.mapper';
 import { oldPostsToCreateRequests } from './old-post-format.mapper';
 import {
   applyCriteriaToPostsFilterForm,
@@ -32,6 +33,7 @@ import {
 import { PostActionsMenuComponent } from './post-actions-menu/post-actions-menu.component';
 import { PostsStore } from './posts.store';
 import { FormsModule } from '@angular/forms';
+import { CreatePostRequest } from 'api-interfaces';
 
 @Component({
   selector: 'app-posts-list-page',
@@ -131,7 +133,13 @@ export class PostsListPageComponent {
   /** Пункт «Old post format»: закрывает меню и открывает диалог выбора файла. */
   protected onImportOldFormat(): void {
     this.importOpen.set(false);
-    this.openOldFormatFileDialog();
+    this.openJsonFileDialog((file) => this.importFromFileOldFormat(file));
+  }
+
+  /** Пункт «Current post format»: файл — публикация в формате ответа GET /posts/:id. */
+  protected onImportCurrentFormat(): void {
+    this.importOpen.set(false);
+    this.openJsonFileDialog((file) => this.importFromFileCurrentFormat(file));
   }
 
   protected onDownloadChecked() {
@@ -143,23 +151,34 @@ export class PostsListPageComponent {
    * Инпут создаётся на каждый клик: не нужен ни template ref, ни сброс value,
    * и повторный выбор того же файла срабатывает.
    */
-  private openOldFormatFileDialog(): void {
+  private openJsonFileDialog(onFile: (file: File) => void): void {
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = 'application/json,.json';
     input.addEventListener('change', () => {
       const file = input.files?.[0];
       if (file) {
-        void this.importFile(file);
+        void onFile(file);
       }
     });
     input.click();
   }
 
-  private async importFile(file: File): Promise<void> {
+  private importFromFileOldFormat(file: File): Promise<void> {
+    return this.importFile(file, (json) => oldPostsToCreateRequests(json, userDisplayName(this.currentUser())));
+  }
+
+  private importFromFileCurrentFormat(file: File): Promise<void> {
+    return this.importFile(file, (json) => currentPostsToCreateRequests(json, userDisplayName(this.currentUser())));
+  }
+
+  private async importFile(
+    file: File,
+    toRequests: (json: unknown) => CreatePostRequest[],
+  ): Promise<void> {
     try {
       const json: unknown = JSON.parse(await file.text());
-      this.store.importPosts(oldPostsToCreateRequests(json, userDisplayName(this.currentUser())));
+      this.store.importPosts(toRequests(json));
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Failed to read file';
       this.notificationService
