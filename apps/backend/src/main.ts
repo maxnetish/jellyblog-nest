@@ -6,15 +6,25 @@
 import 'dotenv/config';
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { Logger as PinoLogger } from 'nestjs-pino';
 import { AppModule } from './app/app.module';
 import { InvalidJsonFilter } from './common/invalid-json.filter';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  // Default Nest logs are buffered and then flushed into pino
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { bufferLogs: true });
   const globalPrefix = 'api';
   app.setGlobalPrefix(globalPrefix);
   app.useGlobalFilters(new InvalidJsonFilter());
+  app.useLogger(app.get(PinoLogger));
+
+  // Needed for req.ip to honor X-Forwarded-For behind a reverse proxy
+  const trustProxy = process.env.TRUST_PROXY;
+  if (trustProxy) {
+    app.set('trust proxy', /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy);
+  }
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Jellyblog API')

@@ -1,10 +1,13 @@
 import { Module, StandardSchemaValidationPipe } from '@nestjs/common';
-import { APP_PIPE } from '@nestjs/core';
+import { APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { dataSourceOptions } from '@jellyblog/database';
 import type { MiddlewareConsumer, NestModule } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
+import { LoggerModule } from 'nestjs-pino';
 import { ApiException, type FieldError } from '../common/api-exception';
+import { createRequestLoggingParams } from '../common/logging';
+import { LoggingErrorInterceptor } from '../common/logging-error.interceptor';
 import { AuthModule } from '../modules/auth/auth.module';
 import { HealthModule } from '../modules/health/health.module';
 import { PostsModule } from '../modules/posts/posts.module';
@@ -28,13 +31,18 @@ const validationPipe = new StandardSchemaValidationPipe({
 @Module({
   // Migrations are applied explicitly via `npm run db:migrate`, not on server start
   imports: [
+    // Structured request/access log (pino) for every request
+    LoggerModule.forRoot(createRequestLoggingParams()),
     TypeOrmModule.forRoot(dataSourceOptions),
     AuthModule,
     HealthModule,
     PostsModule,
     S3ConfigModule,
   ],
-  providers: [{ provide: APP_PIPE, useValue: validationPipe }],
+  providers: [
+    { provide: APP_PIPE, useValue: validationPipe },
+    { provide: APP_INTERCEPTOR, useClass: LoggingErrorInterceptor },
+  ],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {

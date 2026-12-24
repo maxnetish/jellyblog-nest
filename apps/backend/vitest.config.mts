@@ -22,6 +22,9 @@ export default defineConfig(() => ({
       POSTGRES_DB: 'jellyblogdb_test',
       JWT_SECRET: 'test-secret-not-for-production',
       S3_ENCRYPTION_KEY: 'test-s3-encryption-key',
+      // Keep the test output clean and avoid spawning pino-pretty workers
+      LOG_LEVEL: 'silent',
+      LOG_PRETTY: 'false',
     },
     coverage: {
       reportsDirectory: '../../coverage/apps/backend',
