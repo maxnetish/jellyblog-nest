@@ -6,7 +6,7 @@
   "sourceRoot": "apps/frontend/src",
   "tags": ["scope:frontend", "type:app"],
   "targets": {
-    "build": {
+    "build-orig": {
       "executor": "@angular/build:application",
       "outputs": [
         "{options.outputPath}"
@@ -75,6 +75,21 @@
         }
       }
     },
+    "build": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["build-orig"],
+      "inputs": ["{workspaceRoot}/dist/apps/frontend/browser/**/*"],
+      "outputs": ["{workspaceRoot}/dist/apps/frontend"],
+      "configurations": {
+        "production": {
+          "command": "node scripts/compress.mjs dist/apps/frontend/browser"
+        },
+        "development": {
+          "command": "echo 'Skip compression in development'"
+        }
+      },
+      "defaultConfiguration": "production"
+    },
     "serve": {
       "continuous": true,
       "readyWhen": {
@@ -84,10 +99,10 @@
       "defaultConfiguration": "development",
       "configurations": {
         "production": {
-          "buildTarget": "frontend:build:production"
+          "buildTarget": "frontend:build-orig:production"
         },
         "development": {
-          "buildTarget": "frontend:build:development"
+          "buildTarget": "frontend:build-orig:development"
         }
       },
       "dependsOn": [

@@ -1,6 +1,7 @@
-# Шаблон конфига nginx для сайта. Домен подставляется при выкате:
-#   sed "s/\${PUBLIC_HOST}/<ваш домен>/g" deploy/nginx.site.conf.template > deploy/nginx.site.conf
-# (scripts/deploy.sh делает это сам и кладёт результат в /srv/jellyblog/deploy/nginx.site.conf)
+# Шаблон конфига nginx для сайта. Подстановки при выкате:
+#   ${PUBLIC_HOST} — домен (server_name, путь к сертификату)
+#   ${APP_DIR}     — каталог на сервере, откуда nginx берёт статику (dist/apps/frontend/browser)
+# (scripts/deploy.sh делает это сам и кладёт результат в $APP_DIR/deploy/nginx.site.conf)
 #
 # Certbot-строки (ssl_certificate, options-ssl-nginx.conf, ssl_dhparam) сохранены как есть,
 # поэтому продление сертификата продолжит работать.
@@ -42,8 +43,34 @@ server {
         proxy_set_header X-Request-Id $request_id;
     }
 
-    # Всё остальное — Angular SSR (статика + HTML)
+    # Статика Angular — прямо с диска, минуя SSR: файлы кладёт rsync при выкате,
+    # рядом .gz/.br создаёт scripts/compress.mjs (frontend:build).
+    location ~* \.(?:js|mjs|css|ico|svg|png|jpe?g|webp|gif|avif|woff2?|ttf|wasm|txt|xml)$ {
+        root ${APP_DIR}/dist/apps/frontend/browser;
+        # Нет файла на диске — запрос уходит в SSR: пока новый контейнер не поднялся,
+        # старый отдаёт свои бандлы (rsync --delete уже удалил их с диска).
+        try_files $uri @ssr;
+        expires 1y; # как express.static({ maxAge: '1y' })
+        gzip_static on;
+        brotli_static on;
+    }
+
+    # Всё остальное — Angular SSR (HTML)
     location / {
+        proxy_pass http://127.0.0.1:4000;
+        proxy_http_version 1.1;
+        proxy_set_header Connection '';
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Request-Id $request_id;
+        proxy_read_timeout 60s;
+    }
+
+    # Фолбэк статики: файла нет на диске — пусть решает SSR/старый контейнер
+    location @ssr {
         proxy_pass http://127.0.0.1:4000;
         proxy_http_version 1.1;
         proxy_set_header Connection '';

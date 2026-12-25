@@ -36,8 +36,8 @@ rsync -az deploy/Dockerfile.backend deploy/Dockerfile.frontend "$DEPLOY_HOST:$AP
 rsync -az docker-compose.prod.yml "$DEPLOY_HOST:$APP_DIR/docker-compose.yml"
 rsync -az .dockerignore "$DEPLOY_HOST:$APP_DIR/.dockerignore"
 
-# Домен живёт в .env / .env.deploy, а не в репозитории: подставляем его в шаблон nginx
-sed "s/\${PUBLIC_HOST}/$PUBLIC_HOST/g" deploy/nginx.site.conf.template > deploy/nginx.site.conf
+# Домен и каталог живут в .env / .env.deploy, а не в репозитории: подставляем их в шаблон nginx
+sed -e "s|\${PUBLIC_HOST}|$PUBLIC_HOST|g" -e "s|\${APP_DIR}|$APP_DIR|g" deploy/nginx.site.conf.template > deploy/nginx.site.conf
 rsync -az deploy/nginx.site.conf "$DEPLOY_HOST:$APP_DIR/deploy/nginx.site.conf"
 
 echo "==> deploy"
@@ -63,5 +63,6 @@ fi
 
 echo "==> nginx"
 echo "Конфиг для установки: $APP_DIR/deploy/nginx.site.conf"
-echo "  sudo cp $APP_DIR/deploy/nginx.site.conf /etc/nginx/sites-available/$PUBLIC_HOST.conf"
-echo "  sudo nginx -t && sudo systemctl reload nginx"
+echo "Поставить от root:"
+echo "  cp $APP_DIR/deploy/nginx.site.conf /etc/nginx/sites-available/$PUBLIC_HOST.conf"
+echo "  nginx -t && systemctl reload nginx"

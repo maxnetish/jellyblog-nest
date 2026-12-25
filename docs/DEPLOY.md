@@ -6,15 +6,18 @@
 
 ```
 интернет → nginx на хосте (TLS, certbot)
-             ├── /             → 127.0.0.1:4000  Angular SSR
-             ├── /api/…        → 127.0.0.1:3000  NestJS
-             ├── /swagger      → 127.0.0.1:3000  Swagger UI (открыт)
-             └── /swagger-json → 127.0.0.1:3000  OpenAPI
+             ├── /            → 127.0.0.1:4000  Angular SSR (HTML)
+             ├── /api/…       → 127.0.0.1:3000  NestJS
+             ├── /swagger     → 127.0.0.1:3000  Swagger UI (открыт)
+             ├── /swagger-json→ 127.0.0.1:3000  OpenAPI
+             └── *.js|.css|.svg|.ico|.woff2 …
+                              → файлы с диска (gzip_static/brotli_static), SSR не участвует
                                    │
                                    └── postgres:5432 (docker-сеть, наружу не публикуется)
 ```
 
 - **Сборка локальная**: `nx build` → на сервер уезжает `dist/` + файлы деплоя. Образы Docker собираются на самом VPS (без registry и без cross-arch).
+- **Статика — с диска**: `frontend:build` после сборки кладёт рядом с бандлами `.gz` и `.br` (`scripts/compress.mjs`), nginx берёт их из `$APP_DIR/dist/apps/frontend/browser` — того каталога, куда rsync'ится `dist/`. Монтировать ничего не нужно: nginx на хосте и файлы уже там.
 - **nginx — на хосте**, не в compose: TLS и продление сертификата уже настроены certbot'ом.
 - **Node — PID 1** в контейнере, без PM2; рестарты через `restart: unless-stopped`.
 - **Миграции — отдельный шаг деплоя**, не при старте (см. `docs/decision/MIGRATION.md`).
@@ -53,7 +56,7 @@
 | Сертификат | `/etc/letsencrypt/live/$PUBLIC_HOST/` |
 | Порты | 80/443 — nginx; 3000/4000 — только `127.0.0.1` |
 | ufw | active, 22/80/443 |
-| sudo | требует пароль → автоматизация только в рамках `deploy` |
+| sudo | у `deploy` нет → `apt` и установку конфига nginx делает root (вручную, один раз) |
 | Каталог | `/srv/jellyblog`, `.env` — `deploy:deploy 600` |
 
 ## 3. Первичная настройка (один раз)
@@ -83,15 +86,22 @@ sudo install -o deploy -g deploy -m 600 /tmp/env.prod.example /srv/jellyblog/.en
 
 ### 3.2 nginx
 
-Первый выкат (§4) кладёт отрендеренный конфиг в `/srv/jellyblog/deploy/nginx.site.conf`, после чего его нужно поставить (нужен sudo):
+Статику отдаёт `gzip_static` (встроен в пакет nginx) и `brotli_static` (отдельный модуль из репозитория Ubuntu). Выкат (§4) кладёт отрендеренный конфиг в `/srv/jellyblog/deploy/nginx.site.conf`, а привилегированные шаги один раз делает root (у `deploy` sudo нет):
 
 ```bash
-ssh "$DEPLOY_HOST" 'set -a; . /srv/jellyblog/.env; set +a;
-  sudo cp /srv/jellyblog/deploy/nginx.site.conf "/etc/nginx/sites-available/$PUBLIC_HOST.conf" &&
-  sudo nginx -t && sudo systemctl reload nginx'
+ssh root@<сервер>        # дальше — на сервере
+apt install -y libnginx-mod-http-brotli-static
+
+set -a; . /srv/jellyblog/.env; set +a      # только ради $PUBLIC_HOST для имени файла
+cp /srv/jellyblog/deploy/nginx.site.conf "/etc/nginx/sites-available/$PUBLIC_HOST.conf"
+nginx -t && systemctl reload nginx
 ```
 
-Конфиг сохраняет certbot-строки (`ssl_certificate`, `options-ssl-nginx.conf`, `ssl_dhparam`) и блок `:80 → 301`, поэтому продление сертификата продолжает работать. Проверка: `sudo certbot renew --dry-run`.
+Повторять `cp` + `nginx -t` нужно при каждом изменении шаблона. Без пакета `brotli_static` `nginx -t` упадёт на `unknown directive` — старый конфиг продолжит работать, но новый не применится; тогда достаточно убрать из статик-блока `brotli_static on;`.
+
+Конфиг сохраняет certbot-строки (`ssl_certificate`, `options-ssl-nginx.conf`, `ssl_dhparam`) и блок `:80 → 301`, поэтому продление сертификата продолжает работать. Проверка: `certbot renew --dry-run`.
+
+Домен и каталог подставляются в шаблон `deploy/nginx.site.conf.template` при выкате (`${PUBLIC_HOST}`, `${APP_DIR}`), в репозитории их нет. Если меняли `APP_DIR`, конфиг надо переустановить — путь к статике в нём уже другой.
 
 ### 3.3 Бэкапы БД
 
@@ -122,7 +132,7 @@ find backups -name '*.sql.gz' -mtime +14 -delete
 
 1. `nx run-many -t build -p backend frontend`; тег образа — короткий git SHA.
 2. rsync `dist/`, Dockerfile'ы, compose, `.dockerignore` → `/srv/jellyblog`.
-3. Рендерит `deploy/nginx.site.conf` из шаблона (подставляет `PUBLIC_HOST`) и кладёт рядом с compose.
+3. Рендерит `deploy/nginx.site.conf` из шаблона (подставляет `PUBLIC_HOST` и `APP_DIR`) и кладёт рядом с compose.
 4. На сервере: `docker compose build` → `up -d postgres` → `run --rm -T backend node migrate.js` → `up -d --wait backend frontend` → `image prune`.
 5. Проверяет `https://$PUBLIC_HOST/` и `/api/health`, печатает команду установки nginx-конфига.
 
@@ -138,6 +148,18 @@ curl -s "https://$PUBLIC_HOST/api/health"    # {"status":"ok", "info":{"database
 curl -I "https://$PUBLIC_HOST/swagger"       # 200
 ssh "$DEPLOY_HOST" 'cd /srv/jellyblog && docker compose ps'   # все healthy
 ```
+
+Предварительно сжатая статика:
+
+```bash
+JS=$(curl -s "https://$PUBLIC_HOST/" | grep -o 'main-[A-Z0-9]*\.js' | head -1)
+curl -sI -H 'Accept-Encoding: br'   "https://$PUBLIC_HOST/$JS" | grep -iE 'content-encoding|cache-control'
+curl -sI -H 'Accept-Encoding: gzip' "https://$PUBLIC_HOST/$JS" | grep -iE 'content-encoding|cache-control'
+# br: content-encoding: br, gzip: content-encoding: gzip, оба — cache-control: max-age=31536000
+# без Accept-Encoding — заголовка нет, приходит исходный файл
+```
+
+На этой сборке (nginx 1.28.3, модуль из Ubuntu) `brotli_static` выигрывает у `gzip_static`: при `Accept-Encoding: gzip, deflate, br` приходит `br`. Если на другой сборке приходит `gzip` — динамический модуль подключился позже встроенного, и в статик-блоке ставится `gzip_static off;`.
 
 В браузере: `/posts` (HTML приходит с сервера, а не пустой каркас), вход в админку, создание/публикация поста.
 
@@ -208,7 +230,10 @@ docker compose logs --no-log-prefix backend > "/tmp/backend-$(date +%F-%H%M).log
 | `504`, но контейнеры healthy | бэкенд не отвечает на `/api/health` из-за БД | `docker compose logs postgres`, проверить `POSTGRES_*` |
 | Деплой падает на `ssh`: `Permission denied` | ключ не в ssh-agent | `ssh-add <путь-к-ключу>` |
 | Миграция упала | несовместимая схема/данные | старые контейнеры продолжают работать; чинить миграцию, при необходимости restore из `backups/` |
-| Домен отвечает, но контент старый | nginx смотрит не туда / кэш браузера | `sudo nginx -T \| grep proxy_pass`; проверить `curl -I` |
+| Домен отвечает, но контент старый | nginx смотрит не туда / кэш браузера | `sudo nginx -T \| grep -E 'proxy_pass\|root'`; проверить `curl -I` |
+| Статика приходит без `Content-Encoding` | клиент не прислал `Accept-Encoding` / `.gz`/`.br` не собраны / nginx смотрит не в тот каталог | `ls $APP_DIR/dist/apps/frontend/browser/*.br`, `sudo nginx -T \| grep root` |
+| `404` на `chunk-*.js` после выката | `root` в конфиге не совпадает с `APP_DIR` либо старый конфиг без `@ssr` | переустановить конфиг (§3.2), `sudo nginx -T \| grep -A3 location` |
+| `nginx -t`: `unknown directive "brotli_static"` | не установлен `libnginx-mod-http-brotli-static` | `sudo apt install -y libnginx-mod-http-brotli-static` (§3.2) |
 
 Полезное:
 
@@ -232,11 +257,11 @@ docker compose ps --format '{{.Name}} {{.Image}} {{.Status}}'
   deploy/Dockerfile.frontend
   deploy/nginx.site.conf ← отрендеренный конфиг (домен подставлен)
   dist/apps/backend/     main.js, migrate.js, package.json (+map)
-  dist/apps/frontend/    browser/ + server/
+  dist/apps/frontend/    browser/ (root nginx: файлы + .gz/.br) + server/
   backups/               дампы БД
 ```
 
-Build context — `/srv/jellyblog`, Dockerfile'ы в `deploy/`, поэтому пути `dist/apps/...` одинаковы локально и на сервере.
+Build context — `/srv/jellyblog`, Dockerfile'ы в `deploy/`, поэтому пути `dist/apps/...` одинаковы локально и на сервере. Статику nginx читает прямо из `$APP_DIR/dist/apps/frontend/browser` (файлы `deploy:deploy 755/644` — `www-data` хватает), поэтому bind-mount в compose не нужен.
 
 ### Файлы в репозитории
 
@@ -244,7 +269,7 @@ Build context — `/srv/jellyblog`, Dockerfile'ы в `deploy/`, поэтому �
 deploy/Dockerfile.backend        node:22-alpine + npm install --omit=dev (по package.json от webpack-плагина)
 deploy/Dockerfile.frontend       node:22-alpine + dist/apps/frontend (node_modules не нужны)
 deploy/docker-compose.prod.yml   исходник compose (на сервере — docker-compose.yml в корне APP_DIR)
-deploy/nginx.site.conf.template  конфиг nginx с ${PUBLIC_HOST}, домен подставляется при выкате
+deploy/nginx.site.conf.template  конфиг nginx с ${PUBLIC_HOST} и ${APP_DIR}, подставляются при выкате
 deploy/.env.prod.example         шаблон серверного .env
 .env.deploy.example              шаблон локальных настроек выката
 scripts/deploy.sh                выкат
@@ -259,7 +284,10 @@ scripts/deploy.sh                выкат
 - `security.allowedHosts: []` в `apps/frontend/project.json` — не баг: рабочий список приходит из `NG_ALLOWED_HOSTS` в рантайме, менять `project.json` не нужно.
 - `docker compose run` без `-T` и `</dev/null` съедает stdin — в heredoc `deploy.sh` это обрывало скрипт на середине.
 - Порты публикуются только на `127.0.0.1`: Docker обходит ufw, поэтому наружу должен смотреть только nginx. Postgres не публикуется вовсе.
-- `/etc/nginx/proxy_params.conf` на этом сервере нет — заголовки прописаны инлайном.
+- `/etc/nginx/proxy_params.conf` на этом сервере нет — заголовки прописаны инлайном (в `location /` и `location @ssr`).
+- Статика в nginx отбирается по расширению, а не `try_files $uri @ssr` в `location /`: на `/` такой `try_files` натыкается на каталог и отдаёт `403 directory index of …` (в `browser/` есть только `index.csr.html`).
+- `try_files` для статики падает в `@ssr`, а не в `404`: rsync с `--delete` обновляет `browser/` раньше, чем пересоздаются контейнеры, и в этом окне старый контейнер ещё рендерит HTML со старыми хешами — он же их и отдаёт.
+- `gzip_static` — встроенный модуль, `brotli_static` — динамический (`libnginx-mod-http-brotli-static`); если gzip перехватывает запрос, в статик-блоке ставится `gzip_static off;`.
 - `pg_isready` сразу после создания контейнера может ответить до готовности схемы; в compose это закрыто healthcheck'ом, в ручных прогонах нужен `sleep`.
 
 ### Второй домен (прод)
