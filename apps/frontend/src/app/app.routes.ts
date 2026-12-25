@@ -2,6 +2,7 @@ import { Route } from '@angular/router';
 
 export const appRoutes: Route[] = [
   {
+    title: 'Jellyblog',
     path: '',
     loadComponent: () =>
       import('@jellyblog/frontend/public/feature').then((m) => m.PublicRootPage),
