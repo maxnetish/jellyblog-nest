@@ -17,3 +17,5 @@ tmp
 __screenshots__/
 vitest.config.*.timestamp*
 .vitest
+.env.deploy
+deploy/nginx.site.conf

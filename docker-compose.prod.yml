@@ -1,0 +1,105 @@
+# Прод-стек. На сервере лежит как /srv/jellyblog/docker-compose.yml,
+# рядом /srv/jellyblog/.env (compose читает его сам).
+#   docker compose up -d
+#   docker compose run --rm backend node migrate.js   # миграции — отдельным шагом
+name: jellyblog
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: json-file
+      options: { max-size: '10m', max-file: '3' }
+
+  backend:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.backend
+    image: jellyblog-backend:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      JWT_SECRET: ${JWT_SECRET}
+      TOKEN_EXPIRY: ${TOKEN_EXPIRY:-900}
+      REFRESH_EXPIRY: ${REFRESH_EXPIRY:-604800}
+      SECURE_COOKIES: ${SECURE_COOKIES:-true}
+      S3_ENCRYPTION_KEY: ${S3_ENCRYPTION_KEY}
+      ADMIN_LOGIN: ${ADMIN_LOGIN:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      LOG_PRETTY: 'false'
+      LOG_HTTP_QUIET: ${LOG_HTTP_QUIET:-/api/health}
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+    ports:
+      # Только localhost: снаружи виден nginx, а не приложение
+      - '127.0.0.1:3000:3000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    logging:
+      driver: json-file
+      options: { max-size: '10m', max-file: '5' }
+
+  frontend:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.frontend
+    image: jellyblog-frontend:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      NG_ALLOWED_HOSTS: ${PUBLIC_HOST}
+      INTERNAL_API_URL: http://backend:3000
+    ports:
+      - '127.0.0.1:4000:4000'
+    depends_on:
+      - backend
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:4000/favicon.ico').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    logging:
+      driver: json-file
+      options: { max-size: '10m', max-file: '5' }
+
+volumes:
+  pgdata:

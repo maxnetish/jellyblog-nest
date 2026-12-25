@@ -1,0 +1,11 @@
+FROM node:22-alpine
+WORKDIR /app
+# package.json генерирует NxAppWebpackPlugin: в нём ровно те зависимости, которые остались внешними в бандле.
+# Лок из воркспейса не подходит (в нём dev-пакеты и несовпадение ts-node для peer typeorm), поэтому npm install.
+COPY dist/apps/backend/package.json ./
+RUN npm install --omit=dev --no-audit --no-fund
+COPY dist/apps/backend/main.js dist/apps/backend/migrate.js ./
+COPY dist/apps/backend/main.js.map dist/apps/backend/migrate.js.map ./
+ENV NODE_ENV=production
+USER node
+CMD ["node", "main.js"]

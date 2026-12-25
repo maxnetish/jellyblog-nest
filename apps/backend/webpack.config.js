@@ -14,6 +14,8 @@ module.exports = {
       target: 'node',
       compiler: 'tsc',
       main: './src/main.ts',
+      // Compiled migration runner for deploys: `node migrate.js` before `node main.js`
+      additionalEntryPoints: [{ entryName: 'migrate', entryPath: 'libs/database/src/migrate.ts' }],
       tsConfig: './tsconfig.app.json',
       assets: ["./src/assets"],
       optimization: false,

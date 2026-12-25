@@ -1,0 +1,13 @@
+.env
+.env.*
+backups/
+docker-compose.yml
+*.log
+node_modules/
+.git
+.nx
+.angular
+docs
+apps
+libs
+tools
