@@ -5,7 +5,7 @@ A blog platform monorepo.
 ## Stack
 
 - **Monorepo**: [Nx](https://nx.dev) 24 (npm workspaces, Node.js 22)
-- **Frontend**: [Angular](https://angular.dev) 22 — standalone components, signals, SSR (`@angular/ssr`)
+- **Frontend**: [Angular](https://angular.dev) 22 — Zoneless, standalone components, signals, SSR (`@angular/ssr`)
 - **Backend**: [NestJS](https://nestjs.com) 12 (Express)
 - **Database**: PostgreSQL 17 (docker compose) + [TypeORM](https://typeorm.io) 1.x, schema changes via migrations only
 - **Validation / API contract**: [Zod](https://zod.dev) 4 — shared schemas in `libs/shared/api-interfaces`, used for server-side validation, Angular forms, and OpenAPI generation
