@@ -95,7 +95,7 @@ const eslintConfig = [
     files: ["**/*.html"],
     rules: {
       // Taiga UI связывает <label tuiLabel> с полем через <tui-textfield>, правило этого не знает.
-      "@angular-eslint/template/label-has-associated-control": "off",
+      "@angular-eslint/template/label-has-associated-control": "off"
     },
   },
 ];
