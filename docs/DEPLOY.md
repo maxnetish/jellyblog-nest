@@ -5,7 +5,7 @@
 ## 1. Как устроено
 
 ```
-интернет → nginx на хосте (TLS, certbot)
+интернет → nginx на хосте (TLS, certbot, HTTP/2)
              ├── /            → 127.0.0.1:4000  Angular SSR (HTML)
              ├── /api/…       → 127.0.0.1:3000  NestJS
              ├── /swagger     → 127.0.0.1:3000  Swagger UI (открыт)
@@ -18,7 +18,7 @@
 
 - **Сборка локальная**: `nx build` → на сервер уезжает `dist/` + файлы деплоя. Образы Docker собираются на самом VPS (без registry и без cross-arch).
 - **Статика — с диска**: `frontend:build` после сборки кладёт рядом с бандлами `.gz` и `.br` (`scripts/compress.mjs`), nginx берёт их из `$APP_DIR/dist/apps/frontend/browser` — того каталога, куда rsync'ится `dist/`. Монтировать ничего не нужно: nginx на хосте и файлы уже там.
-- **nginx — на хосте**, не в compose: TLS и продление сертификата уже настроены certbot'ом.
+- **nginx — на хосте**, не в compose: TLS и продление сертификата уже настроены certbot'ом. Снаружи — HTTP/2 (`http2 on;`), до приложений — обычный HTTP/1.1 по `127.0.0.1`.
 - **Node — PID 1** в контейнере, без PM2; рестарты через `restart: unless-stopped`.
 - **Миграции — отдельный шаг деплоя**, не при старте (см. `docs/decision/MIGRATION.md`).
 - **Логи** — JSON в stdout, драйвер `json-file` с лимитами (§7).
@@ -97,6 +97,8 @@ cp /srv/jellyblog/deploy/nginx.site.conf "/etc/nginx/sites-available/$PUBLIC_HOS
 nginx -t && systemctl reload nginx
 ```
 
+В шаблоне уже стоит `http2 on;` (директива nginx ≥ 1.25.1; старый синтаксис `listen 443 ssl http2` в 1.25.2+ даёт warning). Ничего дополнительно ставить не нужно: модуль `--with-http_v2_module` в пакете Ubuntu есть, ALPN и TLS 1.2/1.3 идут из certbot-настроек.
+
 Повторять `cp` + `nginx -t` нужно при каждом изменении шаблона. Без пакета `brotli_static` `nginx -t` упадёт на `unknown directive` — старый конфиг продолжит работать, но новый не применится; тогда достаточно убрать из статик-блока `brotli_static on;`.
 
 Конфиг сохраняет certbot-строки (`ssl_certificate`, `options-ssl-nginx.conf`, `ssl_dhparam`) и блок `:80 → 301`, поэтому продление сертификата продолжает работать. Проверка: `certbot renew --dry-run`.
@@ -160,6 +162,16 @@ curl -sI -H 'Accept-Encoding: gzip' "https://$PUBLIC_HOST/$JS" | grep -iE 'conte
 ```
 
 На этой сборке (nginx 1.28.3, модуль из Ubuntu) `brotli_static` выигрывает у `gzip_static`: при `Accept-Encoding: gzip, deflate, br` приходит `br`. Если на другой сборке приходит `gzip` — динамический модуль подключился позже встроенного, и в статик-блоке ставится `gzip_static off;`.
+
+HTTP/2:
+
+```bash
+curl -sI --http2   "https://$PUBLIC_HOST/posts" | head -1   # HTTP/2 200
+curl -sI --http1.1 "https://$PUBLIC_HOST/posts" | head -1   # HTTP/1.1 200 (не у всех клиентов h2)
+echo | openssl s_client -connect "$PUBLIC_HOST:443" -alpn h2 2>/dev/null | grep -i 'ALPN protocol'   # h2
+```
+
+`curl` с поддержкой nghttp2 выбирает h2 сам, поэтому `--http2` нужен скорее для наглядности; `--http1.1` — чтобы проверить, что старый протокол тоже обслуживается.
 
 В браузере: `/posts` (HTML приходит с сервера, а не пустой каркас), вход в админку, создание/публикация поста.
 
@@ -233,7 +245,8 @@ docker compose logs --no-log-prefix backend > "/tmp/backend-$(date +%F-%H%M).log
 | Домен отвечает, но контент старый | nginx смотрит не туда / кэш браузера | `sudo nginx -T \| grep -E 'proxy_pass\|root'`; проверить `curl -I` |
 | Статика приходит без `Content-Encoding` | клиент не прислал `Accept-Encoding` / `.gz`/`.br` не собраны / nginx смотрит не в тот каталог | `ls $APP_DIR/dist/apps/frontend/browser/*.br`, `sudo nginx -T \| grep root` |
 | `404` на `chunk-*.js` после выката | `root` в конфиге не совпадает с `APP_DIR` либо старый конфиг без `@ssr` | переустановить конфиг (§3.2), `sudo nginx -T \| grep -A3 location` |
-| `nginx -t`: `unknown directive "brotli_static"` | не установлен `libnginx-mod-http-brotli-static` | `sudo apt install -y libnginx-mod-http-brotli-static` (§3.2) |
+| `nginx -t`: `unknown directive "brotli_static"` | не установлен `libnginx-mod-http-brotli-static` | `apt install -y libnginx-mod-http-brotli-static` (§3.2) |
+| `curl --http2` отдаёт `HTTP/1.1` | конфиг не установлен / nginx старше 1.25.1 / клиент без ALPN | `nginx -T \| grep http2`; для старых сборок — `listen 443 ssl http2;` вместо `http2 on;` |
 
 Полезное:
 
