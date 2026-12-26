@@ -36,14 +36,7 @@
   align-items: center;
   gap: 0.25rem;
   flex: 1;
-
-  @media #{$tui-mobile} {
-    display: none;
-  }
-}
-
-.header-right {
-  flex-shrink: 0;
+  justify-content: space-between;
 
   @media #{$tui-mobile} {
     display: none;
@@ -59,7 +52,7 @@
 }
 
 .mobile-menu-content {
-  padding: 1rem;
+  padding: 0.5rem;
   display: flex;
   flex-direction: column;
   gap:0.5rem;
@@ -85,5 +78,14 @@
 
   tui-icon {
     flex-shrink: 0;
+  }
+}
+
+.header-nav-left {
+  display: flex;
+  gap: 0.25rem;
+
+  @media #{$tui-mobile} {
+    flex-direction: column;
   }
 }

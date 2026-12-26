@@ -8,10 +8,6 @@
     <ng-container [ngTemplateOutlet]="menuButtonsTemplate"></ng-container>
   </nav>
 
-  <div class="header-right">
-    <app-user-info/>
-  </div>
-
   <div class="mobile-more-button-ct">
     <button
       tuiButton
@@ -27,9 +23,7 @@
     </button>
 
     <ng-template #mobileMenuTemplate>
-      <!-- Точечно подавляем линтер, на этом боксе нам действительно надо перехватывать всплывающий клик от кнопок -->
-      <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
-      <div class="mobile-menu-content" (click)="mobileMenuOpen.set(false)">
+      <div class="mobile-menu-content">
         <ng-container [ngTemplateOutlet]="menuButtonsTemplate"></ng-container>
       </div>
     </ng-template>
@@ -37,29 +31,37 @@
 </header>
 
 <ng-template #menuButtonsTemplate>
-  <a routerLink="profile" class="navlink">
-    <tui-icon icon="@tui.user-pen"/>
-    My profile
-  </a>
-
-  @if (currentUser()?.roles?.includes('admin')) {
-    <a routerLink="users" class="navlink">
-      <tui-icon icon="@tui.users"/>
-      Users
+  <!-- Точечно подавляем линтер, на этом боксе нам действительно надо перехватывать всплывающий клик от кнопок -->
+  <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+  <div class="header-nav-left" (click)="mobileMenuOpen.set(false)">
+    <a routerLink="profile" class="navlink">
+      <tui-icon icon="@tui.user-pen"/>
+      My profile
     </a>
-  }
 
-  @if (currentUser()?.roles?.includes('admin') || currentUser()?.roles?.includes('author')) {
-    <a routerLink="filemanager" class="navlink">
-      <tui-icon icon="@tui.cloud"/>
-      File manager
-    </a>
-  }
+    @if (currentUser()?.roles?.includes('admin')) {
+      <a routerLink="users" class="navlink">
+        <tui-icon icon="@tui.users"/>
+        Users
+      </a>
+    }
 
-  @if (currentUser()?.roles?.includes('admin') || currentUser()?.roles?.includes('author')) {
-    <a routerLink="posts" class="navlink">
-      <tui-icon icon="@tui.newspaper"/>
-      Posts
-    </a>
-  }
+    @if (currentUser()?.roles?.includes('admin') || currentUser()?.roles?.includes('author')) {
+      <a routerLink="filemanager" class="navlink">
+        <tui-icon icon="@tui.cloud"/>
+        File manager
+      </a>
+    }
+
+    @if (currentUser()?.roles?.includes('admin') || currentUser()?.roles?.includes('author')) {
+      <a routerLink="posts" class="navlink">
+        <tui-icon icon="@tui.newspaper"/>
+        Posts
+      </a>
+    }
+  </div>
+
+  <div class="header-nav-right">
+    <app-user-info/>
+  </div>
 </ng-template>
