@@ -2,7 +2,7 @@ import { Component, effect, inject, input } from '@angular/core';
 import { S3BucketBrowserStore } from './s3-bucket-browser.store';
 import { S3Config } from '@jellyblog/frontend/filestorage/data-access';
 import { lastSegmentOf } from '../../model/s3-path';
-import { TuiButton, TuiCheckbox, TuiIcon, TuiLink } from '@taiga-ui/core';
+import { TuiButton, TuiCheckbox, TuiIcon, TuiLink, TuiScrollbar } from '@taiga-ui/core';
 import { TuiElasticContainer } from '@taiga-ui/layout';
 import { FuncToPipePipe } from '@jellyblog/frontend/util';
 import { DatePipe } from '@angular/common';
@@ -43,6 +43,7 @@ const generateRandomKey = customAlphabet('qwertyuiopasdfghjklzxcvbnm', 16);
     TuiCheckbox,
     FormsModule,
     S3ObjectDetailsMiniCard,
+    TuiScrollbar,
   ],
   selector: 'app-s3-bucket-browser',
   styleUrl: './s3-bucket-browser.scss',

@@ -1,5 +1,9 @@
 @use 'mixins' as *;
 
+:host {
+  overflow: hidden;
+}
+
 .path-row {
   display: flex;
   flex-wrap: wrap;
@@ -24,6 +28,8 @@
 }
 
 .upload-name-option-checkbox {
+  margin-bottom: 0.5rem;
+
   label {
     @include app-tui-label-with-checkbox();
 
@@ -48,6 +54,8 @@
 
 .s3-table {
   @include app-table-fixed-compact();
+
+  min-width: 720px;
 
   td {
     word-break: break-word;
