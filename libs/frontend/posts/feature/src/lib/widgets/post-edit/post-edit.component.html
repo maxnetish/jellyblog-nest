@@ -1,5 +1,3 @@
-<!--  appearance="floating" tuiCardLarge -->
-
 <div class="post-page">
 
   <header class="header">
@@ -12,7 +10,7 @@
     ></div>
   </header>
 
-  <form tuiForm="l" [formRoot]="form" class="form" (submit)="onSubmit()">
+  <form id="post-form" tuiForm="l" [formRoot]="form" class="form" (submit)="onSubmit()">
 
     @if (loading()) {
       <tui-loader/>
@@ -221,6 +219,7 @@
   <footer class="footer-sticky-full">
     <div class="footer-button-place">
       <button
+        form="post-form"
         appearance="primary"
         size="m"
         tuiButton

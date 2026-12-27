@@ -1,5 +1,6 @@
 app-profile-edit {
-  max-width: 600px;
   margin: auto;
   margin-block-start: var(--tui-padding-l);
+
+  --profile-form-max-width: 800px;
 }

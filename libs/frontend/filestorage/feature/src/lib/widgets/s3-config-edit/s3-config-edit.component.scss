@@ -1,7 +1,13 @@
+@use '@taiga-ui/styles/utils.scss' as *;
+
 :host {
   display: block;
 }
 
 .footer-buttons {
   flex-wrap: wrap;
+
+  @media #{$tui-mobile} {
+    justify-content: center;
+  }
 }
