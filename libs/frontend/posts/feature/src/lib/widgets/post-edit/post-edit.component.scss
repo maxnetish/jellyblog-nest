@@ -2,6 +2,47 @@
   display: block;
 }
 
+.post-page {
+  position: relative;
+}
+
+.header {
+  max-width: var(--post-form-max-width);
+  margin: 0 auto 1rem auto;
+  padding: 0 1rem;
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+}
+
+.post-page-title {
+  font: var(--tui-typography-heading-h4);
+  margin: 0;
+}
+
+.form {
+  flex-grow: 1;
+  max-width: var(--post-form-max-width);
+  margin: auto;
+  padding: 0 1rem;
+  margin-bottom: 1rem;
+  min-height: calc(100vh - 212px);
+}
+
+.footer-sticky-full {
+  position: sticky;
+  bottom: 0;
+  background-color: white;
+  padding: 1rem;
+  border-top: 1px solid var(--tui-border-normal);
+  box-shadow: var(--tui-shadow-medium);
+}
+
+.footer-button-place {
+  max-width: var(--post-form-max-width);
+  margin: auto;
+}
+
 .button-in-input {
   min-inline-size: 0;
   inline-size: 24px;

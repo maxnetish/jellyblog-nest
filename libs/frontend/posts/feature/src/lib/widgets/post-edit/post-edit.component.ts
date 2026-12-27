@@ -3,7 +3,6 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormField, FormRoot, submit } from '@angular/forms/signals';
 import { ActivatedRoute } from '@angular/router';
-import { TuiPlatform } from '@taiga-ui/cdk';
 import {
   TuiAppearance,
   TuiButton,
@@ -14,7 +13,6 @@ import {
   TuiLoader,
   TuiNotificationService,
   TuiTextfield,
-  TuiTitle,
 } from '@taiga-ui/core';
 import {
   TuiAvatar,
@@ -27,7 +25,7 @@ import {
   TuiStatus,
   TuiTextarea,
 } from '@taiga-ui/kit';
-import { TuiCardLarge, TuiElasticContainer, TuiForm, TuiHeader } from '@taiga-ui/layout';
+import { TuiElasticContainer, TuiForm } from '@taiga-ui/layout';
 import { debounceTime, firstValueFrom, take } from 'rxjs';
 import { AuthService } from '@jellyblog/frontend/auth/data-access';
 import { PostContentComponent, userDisplayName } from '@jellyblog/frontend/util';
@@ -46,12 +44,8 @@ import { applyDtoToForm, applyFormValueToDto, createPostForm } from './post-edit
   selector: 'app-post-edit',
   imports: [
     DatePipe,
-    TuiCardLarge,
     TuiElasticContainer,
     TuiForm,
-    TuiPlatform,
-    TuiHeader,
-    TuiTitle,
     TuiError,
     TuiLabel,
     TuiTextfield,

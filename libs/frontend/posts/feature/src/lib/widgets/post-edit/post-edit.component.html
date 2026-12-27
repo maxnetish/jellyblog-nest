@@ -1,19 +1,21 @@
-<div tuiPlatform="web" class="post-page">
-  <form appearance="floating" tuiCardLarge tuiForm="l" [formRoot]="form" class="form" (submit)="onSubmit()">
-    <header tuiHeader>
-      <h2 tuiTitle>Post</h2>
+<!--  appearance="floating" tuiCardLarge -->
 
-      <aside tuiAccessories>
-        <div
-          [tuiAppearance]="formStatusAppearance()"
-          [tuiAvatar]="formStatusIcon()"
-          size="s"
-        ></div>
-      </aside>
-    </header>
+<div class="post-page">
+
+  <header class="header">
+    <h2 class="post-page-title">Post</h2>
+
+    <div
+      [tuiAppearance]="formStatusAppearance()"
+      [tuiAvatar]="formStatusIcon()"
+      size="s"
+    ></div>
+  </header>
+
+  <form tuiForm="l" [formRoot]="form" class="form" (submit)="onSubmit()">
 
     @if (loading()) {
-      <tui-loader />
+      <tui-loader/>
     }
 
     <div class="post-meta">
@@ -35,15 +37,15 @@
 
     <tui-textfield>
       <label tuiLabel>Author</label>
-      <input placeholder="Author name" tuiInput [formField]="form.author" />
+      <input placeholder="Author name" tuiInput [formField]="form.author"/>
     </tui-textfield>
-    <tui-error [formField]="form.author" />
+    <tui-error [formField]="form.author"/>
 
     <tui-textfield>
       <label tuiLabel>Slug</label>
-      <input placeholder="my-post-1" tuiInput [formField]="form.slug" />
+      <input placeholder="my-post-1" tuiInput [formField]="form.slug"/>
     </tui-textfield>
-    <tui-error [formField]="form.slug" />
+    <tui-error [formField]="form.slug"/>
 
     <tui-textfield>
       <label tuiLabel>Title</label>
@@ -55,7 +57,7 @@
         [formField]="form.title"
       ></textarea>
     </tui-textfield>
-    <tui-error [formField]="form.title" />
+    <tui-error [formField]="form.title"/>
 
     <div class="editor-field">
       <div class="editor-view-switch">
@@ -93,7 +95,7 @@
                 [formField]="form.annotation"
               ></textarea>
             </tui-textfield>
-            <tui-error [formField]="form.annotation" />
+            <tui-error [formField]="form.annotation"/>
           </div>
         }
 
@@ -132,22 +134,22 @@
             Select from file store
           </button>
         </tui-textfield>
-        <tui-error [formField]="form.thumbnailUrl" />
+        <tui-error [formField]="form.thumbnailUrl"/>
       </div>
 
       @if (thumbnailPreviewUrl(); as url) {
         <div class="thumbnail-preview">
-          <img class="thumbnail-preview-image" [src]="url" alt="Thumbnail preview" />
+          <img class="thumbnail-preview-image" [src]="url" alt="Thumbnail preview"/>
         </div>
       }
     </div>
 
     <tui-textfield tuiChevron [stringify]="stringifyContentType">
       <label tuiLabel>Content type</label>
-      <input tuiSelect [formField]="form.contentType" />
-      <tui-data-list-wrapper *tuiDropdown [items]="contentTypes" />
+      <input tuiSelect [formField]="form.contentType"/>
+      <tui-data-list-wrapper *tuiDropdown [items]="contentTypes"/>
     </tui-textfield>
-    <tui-error [formField]="form.contentType" />
+    <tui-error [formField]="form.contentType"/>
 
     <tui-textfield multi>
       <label tuiLabel>Tags</label>
@@ -158,9 +160,9 @@
         [unique]="true"
         [formField]="form.tags"
       />
-      <tui-input-chip *tuiItem />
+      <tui-input-chip *tuiItem/>
     </tui-textfield>
-    <tui-error [formField]="form.tags" />
+    <tui-error [formField]="form.tags"/>
 
     <div class="editor-field">
       <div class="editor-view-switch">
@@ -198,7 +200,7 @@
                 [formField]="form.content"
               ></textarea>
             </tui-textfield>
-            <tui-error [formField]="form.content" />
+            <tui-error [formField]="form.content"/>
           </div>
         }
 
@@ -214,7 +216,10 @@
       </div>
     </div>
 
-    <footer>
+  </form>
+
+  <footer class="footer-sticky-full">
+    <div class="footer-button-place">
       <button
         appearance="primary"
         size="m"
@@ -224,6 +229,6 @@
       >
         Save
       </button>
-    </footer>
-  </form>
+    </div>
+  </footer>
 </div>

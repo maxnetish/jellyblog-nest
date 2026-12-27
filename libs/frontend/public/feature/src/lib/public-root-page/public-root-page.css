@@ -21,6 +21,7 @@
 
 .main-header-title {
   font: var(--tui-typography-heading-h1);
+  margin: 1rem 0;
 }
 
 .main-title-image {
