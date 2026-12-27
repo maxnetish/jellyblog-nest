@@ -15,9 +15,10 @@
   [imageBoxHeight]="400"
   [style.margin-top.rem]="0.5"
   [style.display]="'block'"
+  [showCropperPreview]="breakpoint() !== 'mobile'"
 />
 
-<footer>
+<footer class="footer">
   <button
     appearance="secondary"
     size="m"

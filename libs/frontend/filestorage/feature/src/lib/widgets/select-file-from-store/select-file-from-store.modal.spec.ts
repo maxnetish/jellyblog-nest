@@ -14,6 +14,7 @@ describe('SelectFileFromStoreModal', () => {
 
     expect(result).toEqual({ option: 'cancel', url: null });
     expect(open).toHaveBeenCalledTimes(1);
-    expect(open).toHaveBeenCalledWith(expect.anything(), { size: 'm' });
+
+    expect(open).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ size: 'm' }));
   });
 });

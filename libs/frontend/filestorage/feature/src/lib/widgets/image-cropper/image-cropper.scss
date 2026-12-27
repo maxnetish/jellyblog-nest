@@ -14,7 +14,6 @@
 
 cropper-canvas {
   display: block;
-  border: 1px solid var(--tui-border);
   border-radius: var(--tui-radius-m);
   overflow: hidden;
 }
@@ -111,4 +110,18 @@ input[type="range"].slider {
     height: 4px;
     border-radius: 2px;
   }
+}
+
+.cropper-preview-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--tui-radius-m);
+  background-color: var(--tui-background-neutral-1);
+  background-image: conic-gradient(var(--tui-background-base) 25%, transparent 0 50%, var(--tui-background-base) 0 75%, transparent 0);
+  background-size: calc(16px * 2) calc(16px * 2);
+}
+
+.number-slider-field {
+  width: 100%;
 }

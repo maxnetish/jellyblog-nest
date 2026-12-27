@@ -6,6 +6,7 @@ import {
   viewChild,
 } from '@angular/core';
 import {
+  TUI_BREAKPOINT,
   TuiButton, TuiDialogContext,
   TuiNotificationDirective,
   TuiNotificationService,
@@ -26,24 +27,26 @@ import { S3ImageUploadInputs, S3ImageUploadOutputs } from './s3-image-upload.mod
   ],
   templateUrl: './s3-image-upload-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrls: ['./s3-image-upload-dialog.component.scss'],
 })
 export class S3ImageUploadDialogComponent {
+  protected readonly breakpoint = inject(TUI_BREAKPOINT);
   private readonly notificationService = inject(TuiNotificationService);
 
   protected readonly context = inject<
     TuiDialogContext<S3ImageUploadOutputs, S3ImageUploadInputs>
-  >(POLYMORPHEUS_CONTEXT, { optional: true });
+  >(POLYMORPHEUS_CONTEXT, {optional: true});
 
   private readonly cropperRef = viewChild<ImageCropper>('cropper');
 
   protected readonly cropError = signal<string | null>(null);
 
   protected cancel(): void {
-    this.context?.completeWith({ option: 'cancel' });
+    this.context?.completeWith({option: 'cancel'});
   }
 
   protected uploadAsIs(): void {
-    this.context?.completeWith({ option: 'as-is' });
+    this.context?.completeWith({option: 'as-is'});
   }
 
   protected async applyAndUpload(): Promise<void> {
@@ -55,9 +58,12 @@ export class S3ImageUploadDialogComponent {
 
     this.cropError.set(null);
 
-    const blob = await cropper.fetchResult({ type: file.type });
+    const blob = await cropper.fetchResult({
+      type: 'image/webp',
+      quality: 0.8,
+    });
     if (blob) {
-      this.context?.completeWith({ option: 'apply', file: blob });
+      this.context?.completeWith({option: 'apply', file: blob});
     } else {
       this.cropError.set('Failed to crop the image. Please try again.');
       this.notificationService
