@@ -2,8 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { applyDtoToForm, applyFormValueToDto, createProfileForm } from './profile-edit.form';
 import { AuthService } from '@jellyblog/frontend/auth/data-access';
 import { FormField, FormRoot, submit } from '@angular/forms/signals';
-import { TuiCardLarge, TuiForm, TuiHeader } from '@taiga-ui/layout';
-import { TuiPlatform } from '@taiga-ui/cdk';
+import { TuiForm } from '@taiga-ui/layout';
 import {
   TuiAppearance, TuiButton,
   TuiCalendar,
@@ -11,7 +10,6 @@ import {
   TuiLabel,
   TuiNotificationService,
   TuiTextfield,
-  TuiTitle,
 } from '@taiga-ui/core';
 import {
   TuiAvatar,
@@ -27,11 +25,7 @@ import {
 @Component({
   selector: 'app-profile-edit',
   imports: [
-    TuiCardLarge,
     TuiForm,
-    TuiPlatform,
-    TuiHeader,
-    TuiTitle,
     TuiError,
     TuiLabel,
     TuiTextfield,
