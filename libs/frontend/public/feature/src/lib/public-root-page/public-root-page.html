@@ -18,6 +18,8 @@
     </section>
   </tui-elastic-container>
   <footer class="main-row main-footer">
-    <app-user-info/>
+    @defer (hydrate on viewport) {
+      <app-user-info/>
+    }
   </footer>
 </main>

@@ -24,3 +24,4 @@
 - Nx 24: the `nx <project>:<target>` shorthand fails when the target name contains dashes ("Both project and target have to be specified") — use the canonical `nx run <project>:<target>` form
 - `@nx/typeorm` no longer exists on npm; the `database` lib is plain `@nx/js:lib` with `run-commands` targets
 - Generating a lib places it at the workspace root by default; it was moved to `libs/database` manually — relative paths in `tsconfig.json`, `eslint.config.mjs`, and `project.json` had to be fixed after such a move
+- @angular/build:dev-server executor always includes sourcemaps. see https://github.com/angular/angular-cli/issues/33874

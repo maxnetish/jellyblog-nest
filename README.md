@@ -13,4 +13,4 @@ A blog platform monorepo.
 - **Testing**: Vitest for unit tests (frontend via `@angular/build:unit-test`, backend), Playwright for frontend e2e, Jest for backend e2e
 - **Tooling**: ESLint (flat config, Nx module boundaries), docker compose for local Postgres + pgAdmin
 
-`npm run dev`: nestJS starts in debug mode, connect debug console: chrome://inspect
+`npm run dev`: starts in debug mode, connect debug console: chrome://inspect; nestJS on port 9229; angular ssr on port 9230

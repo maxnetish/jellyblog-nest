@@ -4,7 +4,11 @@ import { REQUEST_CONTEXT } from '@angular/core';
 import { isPlatformServer } from '@angular/common';
 import { catchError, throwError } from 'rxjs';
 
-export const authInterceptor: HttpInterceptorFn = (req, next) => {
+/**
+ * Pass cookies from backend to request context of SSR server
+ * to sync session cookies.
+ */
+export const ssrSyncCookiesInterceptor: HttpInterceptorFn = (req, next) => {
   const platformId = inject(PLATFORM_ID);
   const requestContext = inject(REQUEST_CONTEXT, { optional: true }) as
     | { setCookies: string[] }
@@ -17,6 +21,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       }
 
       if (isPlatformServer(platformId) && requestContext) {
+        // Pass cookies from backend to request context of SSR server
+        // to sync session cookies.
         const setCookieHeaders = error.headers.getAll('set-cookie');
         if (setCookieHeaders) {
           for (const cookie of setCookieHeaders) {

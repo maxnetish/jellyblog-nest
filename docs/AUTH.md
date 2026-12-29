@@ -26,13 +26,13 @@
 ## SSR (Server-Side Rendering)
 
 - Express proxy **must forward** `Cookie` header from browser request to backend (`proxyReq.setHeader('Cookie', req.headers.cookie)`)
-- Backend handles token refresh transparently — `authInterceptor` only captures `Set-Cookie` headers on 401 and forwards them via `REQUEST_CONTEXT` to Express
+- Backend handles token refresh transparently — `ssrSyncCookiesInterceptor` only captures `Set-Cookie` headers on 401 and forwards them via `REQUEST_CONTEXT` to Express
 - Captured `Set-Cookie` headers are accumulated in `REQUEST_CONTEXT` and forwarded to the browser response by Express
 
 ## Auth Service Pattern
 
 - `AuthApiService` with methods: `login`, `logout`, `getCurrentUser`
-- `authInterceptor` — captures `Set-Cookie` headers on 401 in SSR and forwards to browser
+- `ssrSyncCookiesInterceptor` — captures `Set-Cookie` headers on 401 in SSR and forwards to browser
 - Backend `TransparentRefreshMiddleware` handles all token validation and refresh transparently
 
 ## Error Handling
