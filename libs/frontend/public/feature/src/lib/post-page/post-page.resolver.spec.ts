@@ -1,4 +1,3 @@
-import { PLATFORM_ID, TransferState, makeStateKey } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { type ActivatedRouteSnapshot, convertToParamMap } from '@angular/router';
 import type { PostResponse } from 'api-interfaces';
@@ -24,22 +23,15 @@ const response: PostResponse = {
   updated_at: '2026-01-01T00:00:00Z',
 };
 
-const stateKey = (slug: string) => makeStateKey<PostResponse>(`public-posts:${slug}`);
-
 describe('postPageResolver', () => {
   let getPublicPost: ReturnType<typeof vi.fn>;
 
-  function setup(platform: 'browser' | 'server' = 'browser'): TransferState {
+  function setup(): void {
     getPublicPost = vi.fn(() => of(response));
 
     TestBed.configureTestingModule({
-      providers: [
-        { provide: PublicPostsService, useValue: { getPublicPost } },
-        { provide: PLATFORM_ID, useValue: platform },
-      ],
+      providers: [{ provide: PublicPostsService, useValue: { getPublicPost } }],
     });
-
-    return TestBed.inject(TransferState);
   }
 
   function resolve(slug: string | null): Observable<PostResponse> {
@@ -50,33 +42,12 @@ describe('postPageResolver', () => {
     ) as Observable<PostResponse>;
   }
 
-  it('requests the post by slug in the browser and does not touch the transfer state', async () => {
-    const transferState = setup();
+  it('requests the post by slug', async () => {
+    setup();
 
     const post = await firstValueFrom(resolve('hello-world'));
 
     expect(post).toEqual(response);
-    expect(getPublicPost).toHaveBeenCalledWith({ slug: 'hello-world' });
-    expect(transferState.hasKey(stateKey('hello-world'))).toBe(false);
-  });
-
-  it('puts the post into the transfer state during server-side rendering', async () => {
-    const transferState = setup('server');
-
-    await firstValueFrom(resolve('hello-world'));
-
-    expect(transferState.get(stateKey('hello-world'), null)).toEqual(response);
-  });
-
-  it('serves the transfer state once, then requests fresh data', async () => {
-    const transferState = setup();
-    transferState.set(stateKey('hello-world'), response);
-
-    expect(await firstValueFrom(resolve('hello-world'))).toEqual(response);
-    expect(getPublicPost).not.toHaveBeenCalled();
-    expect(transferState.hasKey(stateKey('hello-world'))).toBe(false);
-
-    await firstValueFrom(resolve('hello-world'));
     expect(getPublicPost).toHaveBeenCalledWith({ slug: 'hello-world' });
   });
 

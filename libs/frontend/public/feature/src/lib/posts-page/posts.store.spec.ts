@@ -1,5 +1,4 @@
 import { PostsResponse } from 'api-interfaces';
-import { makeStateKey, TransferState } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { TuiNotificationService } from '@taiga-ui/core';
@@ -71,19 +70,13 @@ describe('PostsStore', () => {
     expect(getPublicPosts).toHaveBeenCalledWith({ page: 1, per_page: 5, tag: 'Venice' });
   });
 
-  it('consumes the transfer state cache once, then refetches on the next load', () => {
+  it('requests fresh data on every load', () => {
     const store = createStore();
-    const transferState = TestBed.inject(TransferState);
-    transferState.set(makeStateKey<PostsResponse>('public-posts:1:'), response);
 
-    // первая загрузка (гидратация) — из кэша, без запроса
     store.loadPosts({ page: 1, tag: null });
-    expect(getPublicPosts).not.toHaveBeenCalled();
-    expect(store.pageData()).toEqual(response);
+    store.loadPosts({ page: 1, tag: null });
 
-    // повторная загрузка (например, возврат на страницу после SPA-навигации) — свежий запрос
-    store.loadPosts({ page: 1, tag: null });
-    expect(getPublicPosts).toHaveBeenCalledTimes(1);
+    expect(getPublicPosts).toHaveBeenCalledTimes(2);
     expect(store.pageData()).toEqual(response);
   });
 

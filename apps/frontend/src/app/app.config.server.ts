@@ -1,9 +1,9 @@
 import { mergeApplicationConfig, ApplicationConfig } from '@angular/core';
 import { provideServerRendering, withRoutes } from '@angular/ssr';
 import { provideUniversal } from '@ng-web-apis/universal';
-import { SERVER_API_URL } from '@jellyblog/frontend/auth/data-access';
 import { appConfig } from './app.config';
 import { serverRoutes } from './app.routes.server';
+import { SERVER_API_URL } from '../ssr-utils';
 
 const serverConfig: ApplicationConfig = {
   providers: [

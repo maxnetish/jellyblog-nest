@@ -110,6 +110,29 @@
       ],
       "options": {
         "proxyConfig": "apps/frontend/proxy.conf.json",
+
+      }
+    },
+    "serve-debug": {
+      "continuous": true,
+      "readyWhen": {
+        "signal": true
+      },
+      "executor": "@angular/build:dev-server",
+      "defaultConfiguration": "development",
+      "configurations": {
+        "production": {
+          "buildTarget": "frontend:build-orig:production"
+        },
+        "development": {
+          "buildTarget": "frontend:build-orig:development"
+        }
+      },
+      "dependsOn": [
+        "backend:serve-debug"
+      ],
+      "options": {
+        "proxyConfig": "apps/frontend/proxy.conf.json",
         "inspect": "9230"
       }
     },

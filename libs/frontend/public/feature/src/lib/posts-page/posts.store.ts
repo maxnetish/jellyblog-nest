@@ -1,6 +1,5 @@
 import { PostsResponse } from 'api-interfaces';
-import { inject, makeStateKey, PLATFORM_ID, TransferState } from '@angular/core';
-import { isPlatformServer } from '@angular/common';
+import { inject } from '@angular/core';
 import { TuiNotificationService } from '@taiga-ui/core';
 import { patchState, signalMethod, signalStore, withMethods, withState } from '@ngrx/signals';
 import { catchError, of, tap } from 'rxjs';
@@ -28,9 +27,7 @@ export const PostsStore = signalStore(
   withState(initialState),
   withMethods((store) => {
     const publicPostsService = inject(PublicPostsService);
-    const transferState = inject(TransferState);
     const notificationService = inject(TuiNotificationService);
-    const platformId = inject(PLATFORM_ID);
 
     return {
       /**
@@ -40,18 +37,6 @@ export const PostsStore = signalStore(
       loadPosts: signalMethod<{ page: number; tag: string | null }>(({ page, tag }) => {
         patchState(store, { page, tag });
 
-        // На сервере данные грузятся ниже; на клиенте при гидратации ответ
-        // уже пришёл с сервера через TransferState — дубль-запрос не нужен.
-        // Кэш одноразовый: сразу удаляем ключ, иначе при последующих
-        // переходах по роуту (SPA-навигация) показывалась бы протухшая лента.
-        const key = makeStateKey<PostsResponse>(`public-posts:${page}:${tag ?? ''}`);
-        const cached = transferState.get(key, null);
-        if (cached) {
-          transferState.remove(key);
-          patchState(store, { pageData: cached });
-          return;
-        }
-
         publicPostsService
           .getPublicPosts({
             page,
@@ -60,9 +45,6 @@ export const PostsStore = signalStore(
           })
           .pipe(
             tap((pageData) => {
-              if (isPlatformServer(platformId)) {
-                transferState.set(key, pageData);
-              }
               patchState(store, { pageData });
             }),
             catchError((error: unknown) => {

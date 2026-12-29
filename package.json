@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "nx run-many --targets serve --no-tui",
+    "dev-debug": "nx run-many --targets serve-debug --no-tui",
     "prod": "nx run-many --targets serve --configuration production --no-tui",
     "build": "nx run-many -t build -p backend frontend --no-tui",
     "test": "nx run-many --targets test --no-tui",
