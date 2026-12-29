@@ -1,39 +1,44 @@
-import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
-import { inject, PLATFORM_ID } from '@angular/core';
-import { REQUEST_CONTEXT } from '@angular/core';
-import { isPlatformServer } from '@angular/common';
-import { catchError, throwError } from 'rxjs';
+import { HttpErrorResponse, HttpHeaders, HttpInterceptorFn, HttpResponse } from '@angular/common/http';
+import { inject, RESPONSE_INIT } from '@angular/core';
+import { tap } from 'rxjs';
 
 /**
- * Pass cookies from backend to request context of SSR server
- * to sync session cookies.
+ * Passes Set-Cookie headers from the backend to the SSR response.
+ *
+ * The backend rotates tokens transparently (on 200 via OptionalAuthGuard
+ * and on 401 via AuthGuard), so fresh cookies must reach the browser,
+ * otherwise its refresh token gets revoked and the session is lost.
+ *
+ * @see docs/AUTH.md
  */
 export const ssrSyncCookiesInterceptor: HttpInterceptorFn = (req, next) => {
-  const platformId = inject(PLATFORM_ID);
-  const requestContext = inject(REQUEST_CONTEXT, { optional: true }) as
-    | { setCookies: string[] }
-    | null;
+  // null in the browser, during prerender and for RenderMode.Client
+  const responseInit = inject(RESPONSE_INIT, {optional: true});
+
+  if (!responseInit) return next(req);
+
+  const forwardCookies = (headers: HttpHeaders): void => {
+    const cookies = headers.getAll('set-cookie');
+
+    if (!cookies?.length) return;
+
+    const outgoing = new Headers(responseInit.headers);
+
+    for (const cookie of cookies) {
+      outgoing.append('set-cookie', cookie);
+    }
+
+    responseInit.headers = outgoing;
+  };
 
   return next(req).pipe(
-    catchError((error: unknown) => {
-      if (!(error instanceof HttpErrorResponse) || error.status !== 401) {
-        return throwError(() => error);
-      }
-
-      if (isPlatformServer(platformId) && requestContext) {
-        // Pass cookies from backend to request context of SSR server
-        // to sync session cookies.
-        const setCookieHeaders = error.headers.getAll('set-cookie');
-        if (setCookieHeaders) {
-          for (const cookie of setCookieHeaders) {
-            if (!requestContext.setCookies.includes(cookie)) {
-              requestContext.setCookies.push(cookie);
-            }
-          }
-        }
-      }
-
-      return throwError(() => error);
+    tap({
+      next: (event) => {
+        if (event instanceof HttpResponse) forwardCookies(event.headers);
+      },
+      error: (error: unknown) => {
+        if (error instanceof HttpErrorResponse) forwardCookies(error.headers);
+      },
     }),
   );
 };

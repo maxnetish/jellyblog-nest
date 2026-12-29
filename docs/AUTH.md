@@ -26,13 +26,15 @@
 ## SSR (Server-Side Rendering)
 
 - Express proxy **must forward** `Cookie` header from browser request to backend (`proxyReq.setHeader('Cookie', req.headers.cookie)`)
-- Backend handles token refresh transparently — `ssrSyncCookiesInterceptor` only captures `Set-Cookie` headers on 401 and forwards them via `REQUEST_CONTEXT` to Express
-- Captured `Set-Cookie` headers are accumulated in `REQUEST_CONTEXT` and forwarded to the browser response by Express
+- Backend rotates tokens transparently on both success (`OptionalAuthGuard` refreshes and returns 200) and failure (`AuthGuard` returns 401), so `ssrSyncCookiesInterceptor` collects `Set-Cookie` headers from every response and appends them to the SSR response via `RESPONSE_INIT`
+- No Express-side patching is needed: `@angular/ssr` writes the `RESPONSE_INIT` headers (including all `Set-Cookie` values) to the final response
+- `RESPONSE_INIT` is `null` in the browser, during prerender and for `RenderMode.Client`, so the interceptor is a no-op there
+- Rotated cookies go to the browser only: **one API request per SSR render**. A second request in the same render would use the old cookies (the previous refresh token is already revoked). If a page needs several calls, chain them sequentially or add a per-request cookie store — see `docs/decision/SSR-COOKIES.md`
 
 ## Auth Service Pattern
 
 - `AuthApiService` with methods: `login`, `logout`, `getCurrentUser`
-- `ssrSyncCookiesInterceptor` — captures `Set-Cookie` headers on 401 in SSR and forwards to browser
+- `ssrSyncCookiesInterceptor` — forwards backend `Set-Cookie` headers to the browser response during SSR
 - Backend `TransparentRefreshMiddleware` handles all token validation and refresh transparently
 
 ## Error Handling

@@ -36,46 +36,15 @@ app.use(
 );
 
 app.use((req, res, next) => {
-  const requestContext = { setCookies: [] as string[] };
   angularApp
-    .handle(req, requestContext)
-    .then(async (response) => {
+    .handle(req)
+    .then((response) => {
       if (!response) {
         next();
         return;
       }
 
-      // Куки, ротированные бэкендом во время SSR, доставляем браузеру:
-      // authInterceptor складывает Set-Cookie из 401-ответов в REQUEST_CONTEXT,
-      // а writeResponseToNodeResponse вызывает res.setHeader для заголовков SSR.
-      if (requestContext.setCookies.length > 0) {
-        const originalSetHeader = res.setHeader.bind(res);
-        let setHeaderModified = false;
-
-        try {
-          if (response.headers.has('set-cookie')) {
-            res.setHeader = ((name: string, value: string | number | readonly string[]) => {
-              if (name.toLowerCase() === 'set-cookie' && !setHeaderModified) {
-                const existing = Array.isArray(value) ? value : [value as string];
-                originalSetHeader(name, [...existing, ...requestContext.setCookies]);
-                setHeaderModified = true;
-              } else {
-                originalSetHeader(name, value);
-              }
-            }) as typeof res.setHeader;
-          } else {
-            res.setHeader('set-cookie', requestContext.setCookies);
-          }
-
-          await writeResponseToNodeResponse(response, res);
-        } finally {
-          if (setHeaderModified) {
-            res.setHeader = originalSetHeader;
-          }
-        }
-      } else {
-        await writeResponseToNodeResponse(response, res);
-      }
+      return writeResponseToNodeResponse(response, res);
     })
     .catch(next);
 });
