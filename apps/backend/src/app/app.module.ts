@@ -12,6 +12,7 @@ import { AuthModule } from '../modules/auth/auth.module';
 import { HealthModule } from '../modules/health/health.module';
 import { PostsModule } from '../modules/posts/posts.module';
 import { S3ConfigModule } from '../modules/s3-config/s3-config.module';
+import { MaintenanceModule } from '../modules/maintenance/maintenance.module';
 
 const validationPipe = new StandardSchemaValidationPipe({
   exceptionFactory: (issues) =>
@@ -38,6 +39,7 @@ const validationPipe = new StandardSchemaValidationPipe({
     HealthModule,
     PostsModule,
     S3ConfigModule,
+    MaintenanceModule,
   ],
   providers: [
     { provide: APP_PIPE, useValue: validationPipe },
