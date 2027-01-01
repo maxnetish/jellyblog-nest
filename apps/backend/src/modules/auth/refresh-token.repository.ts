@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { LessThan, Repository } from 'typeorm';
 import { RefreshToken } from '@jellyblog/database';
 import { hashToken } from './hash-token';
 
@@ -29,5 +29,10 @@ export class RefreshTokenRepository {
 
   async deleteAllForUser(userId: string): Promise<void> {
     await this.tokens.delete({ userId });
+  }
+
+  async deleteExpired(): Promise<number> {
+    const result = await this.tokens.delete({ expiresAt: LessThan(new Date()) });
+    return result.affected ?? 0;
   }
 }

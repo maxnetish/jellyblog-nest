@@ -1,4 +1,5 @@
 export * from './lib/auth';
+export * from './lib/maintenance';
 export * from './lib/pagination';
 export * from './lib/posts';
 export * from './lib/s3-config';

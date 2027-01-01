@@ -1,9 +1,11 @@
-import { Controller, Get, Logger, Res, UseGuards } from '@nestjs/common';
+import { Controller, Delete, Get, Logger, Res, UseGuards } from '@nestjs/common';
 import { DumpDatabaseService } from './dump-database.service';
 import { Response } from 'express';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { cleanupRefreshTokensResponseSchema, type CleanupRefreshTokensResponse } from 'api-interfaces';
 import { Roles, RolesGuard } from '../auth/roles.guard';
 import { AuthGuard } from '../auth/auth.guard';
+import { RefreshTokenRepository } from '../auth/refresh-token.repository';
 
 @ApiTags('maintenance')
 @Controller('maintenance')
@@ -11,6 +13,7 @@ import { AuthGuard } from '../auth/auth.guard';
 export class MaintenanceController {
   constructor(
     private readonly dumpDatabaseService: DumpDatabaseService,
+    private readonly refreshTokens: RefreshTokenRepository,
   ) {
   }
 
@@ -68,5 +71,18 @@ export class MaintenanceController {
       }
     });
 
+  }
+
+  @Delete('refresh-tokens/expired')
+  @Roles('admin')
+  @ApiOperation({ summary: 'Delete expired refresh tokens' })
+  @ApiOkResponse({
+    description: 'Number of deleted expired refresh tokens',
+    standardSchema: cleanupRefreshTokensResponseSchema,
+  })
+  deleteExpiredRefreshTokens(): Promise<CleanupRefreshTokensResponse> {
+    return this.refreshTokens
+      .deleteExpired()
+      .then((deleted_count) => ({ deleted_count }));
   }
 }

@@ -30,6 +30,6 @@ import { UsersModule } from '../users/users.module';
   controllers: [AuthController],
   providers: [AuthService, JwtStrategy, RefreshTokenRepository, InvitationTokenRepository],
   // AuthGuard (used by other modules, e.g. UsersModule) depends on AuthService
-  exports: [AuthService],
+  exports: [AuthService, RefreshTokenRepository],
 })
 export class AuthModule {}
