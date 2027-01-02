@@ -17,6 +17,7 @@
         [formField]="form.login"
         placeholder="Enter login"
         tuiInput
+        autocomplete="username"
       />
     </tui-textfield>
     <tui-error [formField]="form.login"/>
@@ -27,6 +28,7 @@
         placeholder="Enter passord"
         tuiInput
         type="password"
+        autocomplete="current-password"
         [formField]="form.password"
       />
       <tui-icon tuiPassword/>
