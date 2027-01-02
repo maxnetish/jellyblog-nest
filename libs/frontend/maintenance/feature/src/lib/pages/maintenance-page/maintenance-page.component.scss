@@ -1,0 +1,26 @@
+:host {
+  display: block;
+}
+
+.maintenance-page {
+  max-width: 800px;
+  padding: 1rem;
+  margin: 0 auto;
+}
+
+.header {
+  margin-bottom: 1rem;
+}
+
+.maintenance-page-title {
+  font: var(--tui-typography-heading-h4);
+  margin: 0;
+}
+
+.buttons-section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+

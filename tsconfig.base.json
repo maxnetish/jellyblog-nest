@@ -59,6 +59,12 @@
       ],
       "@jellyblog/frontend/testing": [
         "./libs/frontend/util/src/test-setup/polyfills.ts"
+      ],
+      "@jellyblog/frontend/maintenance/data-access": [
+        "./libs/frontend/maintenance/data-access/src/index.ts"
+      ],
+      "@jellyblog/frontend/maintenance/feature": [
+        "./libs/frontend/maintenance/feature/src/index.ts"
       ]
     }
   },

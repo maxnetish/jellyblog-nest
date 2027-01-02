@@ -1,0 +1,25 @@
+<div class="maintenance-page">
+  <header class="header">
+    <h2 class="maintenance-page-title">Maintenance</h2>
+  </header>
+
+  <div class="buttons-section">
+    <button
+      size="l"
+      tuiButton
+      type="button"
+      appearance="secondary-destructive"
+      (click)="removeExpiredResreshTokens.next()"
+    >
+      Remove expired refresh tokens
+    </button>
+    <a
+      size="l"
+      tuiButton
+      appearance="secondary-grayscale"
+      [href]="maintenanceService.dumpUrl()"
+    >
+      Download database dump
+    </a>
+  </div>
+</div>

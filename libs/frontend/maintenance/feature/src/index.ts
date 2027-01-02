@@ -1,0 +1,1 @@
+export * from './lib/pages/maintenance-page/maintenance-page.component';

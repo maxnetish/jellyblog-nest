@@ -59,6 +59,13 @@
         Posts
       </a>
     }
+
+    @if ( currentUser()?.roles?.includes('admin')) {
+      <a routerLink="maintenance" class="navlink">
+        <tui-icon icon="@tui.engine"/>
+        Maintenance
+      </a>
+    }
   </div>
 
   <div class="header-nav-right">

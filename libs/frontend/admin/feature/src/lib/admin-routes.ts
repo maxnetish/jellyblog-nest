@@ -38,4 +38,9 @@ export const adminChildRoutes: Routes = [
     canActivate: [authGuard({ role: ['admin', 'author'] })],
     canDeactivate: [UnsavedChangesGuard],
   },
+  {
+    path: 'maintenance',
+    loadComponent: () => import('@jellyblog/frontend/maintenance/feature').then((m) => m.MaintenancePageComponent),
+    canActivate: [authGuard({role: ['admin']})],
+  },
 ];
