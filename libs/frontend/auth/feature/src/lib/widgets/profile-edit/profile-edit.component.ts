@@ -21,6 +21,7 @@ import { debounceTime, firstValueFrom } from 'rxjs';
 import {
   SelectFileFromStoreModal
 } from '@jellyblog/frontend/filestorage/feature';
+import { ChangePasswordModal } from '../change-password/change-password.modal';
 
 @Component({
   selector: 'app-profile-edit',
@@ -48,6 +49,7 @@ export class ProfileEditComponent {
   private readonly notificationService = inject(TuiNotificationService);
   protected readonly form = createProfileForm();
   private readonly selectFileFromStoreModal = inject(SelectFileFromStoreModal);
+  private readonly changePasswordModal = inject(ChangePasswordModal);
 
   private readonly debouncedAvatarUrl = toSignal(
     toObservable(this.form.avatarUrl().value).pipe(debounceTime(2000)),
@@ -107,5 +109,9 @@ export class ProfileEditComponent {
         this.form.avatarUrl().value.set(result.url);
       }
     })
+  }
+
+  protected clickChangePassword() {
+    this.changePasswordModal.show().subscribe();
   }
 }

@@ -42,6 +42,10 @@
 .footer-button-place {
   max-width: var(--profile-form-max-width);
   margin: auto;
+
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-end;
 }
 
 .button-in-input {

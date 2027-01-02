@@ -1,7 +1,7 @@
 import { Injectable, inject, PLATFORM_ID } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { API_URL } from '@jellyblog/frontend/util';
-import { UserWrapper } from 'api-interfaces';
+import { ChangePasswordRequest, UserWrapper } from 'api-interfaces';
 import { UpdateProfileRequest } from 'api-interfaces';
 import { LoginRequest } from 'api-interfaces';
 import { RegisterRequest } from 'api-interfaces';
@@ -106,6 +106,22 @@ export class AuthService {
       tap(() => {
         this.currentUserStream$.next(null);
       }),
+    );
+  }
+
+  /**
+   * Change password if current user.
+   *
+   * @see AuthController.changePassword
+   */
+  changePassword(request: ChangePasswordRequest) {
+    return this.http.post<void>(
+      `${API_URL}/auth/password`,
+      request,
+      {
+        observe: 'body',
+        responseType: 'json'
+      },
     );
   }
 
